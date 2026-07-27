@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#FAF7F3"/>
+  <g fill="none" stroke-linecap="round" stroke-width="30" transform="translate(256 256)">
+    <!-- Seven arcs, one per phase. The lit arc is menstruation, in the brand crimson.
+         Same mark as the phase ring inside the app, which is why it reads at 28px. -->
+    <path d="M -66.5 -138.2 A 153 153 0 0 1 66.5 -138.2" stroke="#2C2A29" opacity=".16"/>
+    <path d="M 101.1 -114.7 A 153 153 0 0 1 148.9 -35.0" stroke="#2C2A29" opacity=".16"/>
+    <path d="M 152.9 6.8 A 153 153 0 0 1 116.9 97.5" stroke="#2C2A29" opacity=".16"/>
+    <path d="M 84.3 124.7 A 153 153 0 0 1 -9.9 152.7" stroke="#2C2A29" opacity=".16"/>
+    <path d="M -52.9 143.2 A 153 153 0 0 1 -125.9 86.4" stroke="#2C2A29" opacity=".16"/>
+    <path d="M -150.8 46.4 A 153 153 0 0 1 -148.9 -35.0" stroke="#2C2A29" opacity=".16"/>
+    <path d="M -132.4 -76.6 A 153 153 0 0 1 -66.5 -138.2" stroke="#AE2F4E" stroke-width="46"/>
+  </g>
+</svg>

@@ -1,1003 +1,1338 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hermometer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            font-family: 'Manrope', sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background-color: #e5e5e5; /* Lighter gray background */
-            padding: 20px;
-        }
-        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FBF7F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1817" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hermometer">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Hermometer</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* The neutrals carry a red-yellow bias so they sit under the crimson rather than
+   beside it. Cards are a warm off-white, never #FFF: a pure white rectangle on
+   cream is the look of a medical form, which is the one register this product
+   cannot afford. Dark is a separately selected set, never an automatic flip. */
+:root{
+  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
+  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
+  --shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055);
+  --lift:0 12px 36px rgba(48,32,22,.16);
+  --serif:ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --sans:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
+    --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px rgba(255,241,228,.055);
+    --lift:0 12px 36px rgba(0,0,0,.5);
+  }
+}
+/* An explicit theme choice has to beat the OS preference in both directions. */
+:root[data-theme="light"]{
+  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
+  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
+  --shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055);
+  --lift:0 12px 36px rgba(48,32,22,.16);
+}
+:root[data-theme="dark"]{
+  --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
+  --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px rgba(255,241,228,.055);
+  --lift:0 12px 36px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+/* Manrope first so a local install still wins; otherwise the platform face, which on
+   iOS is SF Pro and is the right voice for a phone anyway. No webfont URL: the
+   artifact CSP blocks font CDNs and the failure is a silent fallback. */
+html{height:100%; -webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);
+  background:var(--shell); color:var(--charcoal);
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:none;
+}
 
-        .iphone-container {
-            width: 375px;
-            height: 812px; 
-            background-color: #F9F6F2; /* Soft cream background */
-            border-radius: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 0 0 0 8px #1c1c1c;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+/* MOBILE IS THE DEFAULT. The phone fills the viewport; there is no drawn bezel,
+   because a phone drawn inside a phone is the whole problem. dvh rather than vh,
+   so the browser's collapsing address bar does not crop the last button. */
+/* max-width holds the measure at a readable length on any screen too wide for a
+   phone, whether or not there is room for the bezel below. */
+.phone{
+  width:100%; max-width:430px; margin:0 auto;
+  min-height:100vh; min-height:100dvh;
+  background:var(--cream); overflow:hidden;
+  display:flex; flex-direction:column; position:relative;
+}
+.screen{flex:1; overflow-y:auto; display:none; flex-direction:column;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right))
+          calc(28px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  scrollbar-width:thin; scrollbar-color:var(--line) transparent}
 
-        .app-screen { 
-            flex-grow: 1;
-            overflow-y: auto; 
-            display: flex; 
-            flex-direction: column; 
-            padding: 24px; 
-            box-sizing: border-box;
-            color: #363434; /* Charcoal text */
-        }
-        #mainScreen.app-screen {
-             padding: 0; 
-        }
+/* The bezel is a desktop demo affordance, so it only appears where there is room
+   for it and where nobody is holding the thing in their hand. */
+@media (min-width:600px) and (min-height:720px){
+  body{display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px}
+  .phone{width:390px; height:820px; min-height:0; max-height:calc(100vh - 40px);
+    border-radius:34px;
+    box-shadow:var(--lift), 0 0 0 9px #161413, 0 0 0 10px rgba(255,255,255,.06)}
+  .screen{padding:28px 24px 32px}
+}
+.screen::-webkit-scrollbar{width:6px}
+.screen::-webkit-scrollbar-thumb{background:var(--line); border-radius:3px}
+.screen::-webkit-scrollbar-track{background:transparent}
+.screen.active{display:flex}
+/* A serif for the things she says and the things said to her, the sans for the
+   things the app says. That split is the whole typographic idea: her voice should
+   not arrive in the same face as a button label. */
+h1{font-family:var(--serif); font-size:31px; font-weight:600; letter-spacing:-.5px;
+  line-height:1.18; text-wrap:balance}
+h2{font-family:var(--serif); font-size:23px; font-weight:600; letter-spacing:-.2px;
+  margin-bottom:6px; text-wrap:balance}
+h3{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px;
+  color:var(--muted); margin-bottom:10px}
+/* Body copy is ink, not grey. Grey body text was most of what read as cold. */
+p{font-size:15.5px; line-height:1.62; color:var(--charcoal); margin-bottom:14px}
+.small{font-size:13.5px; color:var(--muted); line-height:1.55}
+.tiny{font-size:12px; color:var(--muted); line-height:1.55}
+.spacer{flex:1; min-height:16px}
 
-        .app-screen::-webkit-scrollbar { width: 6px; }
-        .app-screen::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 3px; }
-        .app-screen::-webkit-scrollbar-track { background-color: transparent; }
-        
-        .main-content-area { 
-            flex-grow: 1;
-            padding: 16px; 
-            overflow-y: auto; 
-            display: flex;
-            flex-direction: column;
-        }
-        .main-content-area::-webkit-scrollbar { width: 4px; }
-        .main-content-area::-webkit-scrollbar-thumb { background-color: #d1d5db; border-radius: 2px; }
+.brand{display:flex; align-items:center; gap:9px; margin-bottom:4px}
+.brand svg{width:28px; height:28px; flex:none}
+.brand span{font-size:19px; font-weight:800; letter-spacing:-.4px}
 
-        .app-header-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 0.5rem; 
-        }
-        #appIconDisplay {
-            width: 28px; 
-            height: 28px;
-            margin-right: 8px; 
-        }
-        #appIconDisplay svg {
-            width: 100%;
-            height: 100%;
-        }
+/* Secondary screens had no way out except the one button at the bottom, which on
+   the disclaimer meant re-reading it from Settings dropped you back into setup. */
+.topbar{display:flex; align-items:center; gap:6px; margin:-4px 0 16px; min-height:44px}
+.back{display:flex; align-items:center; gap:5px; padding:10px 12px 10px 0;
+  background:none; color:var(--muted); font-size:14.5px; font-weight:600}
+.back svg{width:17px; height:17px; flex:none}
+.back:active{opacity:.6}
 
-        input[type="date"], input[type="text"], select, input[type="color"] {
-            background-color: #FFF; border: 1px solid #e2e8f0;
-            padding: 0.65rem 0.75rem; border-radius: 0.5rem; /* More rounded */
-            color: #363434; width: 100%;
-            box-sizing: border-box; 
-            transition: box-shadow 0.2s;
-        }
-        input:focus, select:focus {
-            box-shadow: 0 0 0 2px #A594F9; /* Focus ring with accent color */
-            outline: none;
-        }
-        input[type="color"] { padding: 0.25rem; height: 2.5rem; }
-        input[type="date"] { appearance: none; -webkit-appearance: none; position: relative; }
-        input[type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
-        input[type="date"]:invalid::-webkit-datetime-edit { color: #94a3b8; }
-        select {
-            appearance: none; -webkit-appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
-            background-position: right 0.5rem center;
-            background-repeat: no-repeat;
-            background-size: 1.5em 1.5em;
-            padding-right: 2.5rem; 
-        }
-        
-        /* Card style for content blocks */
-        .card {
-            background-color: #FFFFFF;
-            border-radius: 1rem;
-            padding: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            margin-bottom: 12px;
-        }
+.card{background:var(--card); border-radius:20px; padding:20px; margin-bottom:14px;
+  box-shadow:var(--shadow)}
+.card h2{font-size:20px; margin-bottom:4px}
 
-        .slider-container { position: relative; margin-bottom: 0.5rem; }
-        .slider-highlight-track {
-            position: absolute;
-            top: -8px; 
-            left: 10px; 
-            right: 10px; 
-            height: 6px;
-            pointer-events: none; 
-            display: flex;
-        }
-        .highlight-marker {
-            position: absolute;
-            height: 100%;
-            background-color: rgba(255, 0, 0, 0.5); 
-            border-radius: 3px;
-        }
+/* One row of the advanced page: a label and its options, stacked. */
+.setrow{margin-bottom:16px}
+.setrow:last-child{margin-bottom:0}
+.setrow .rl{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1px;
+  color:var(--muted); margin-bottom:8px; display:block}
+.relhead{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px}
+.relhead h2{margin:0}
+.relhead .now{font-size:12px; color:var(--muted); text-align:right; flex:none}
+.chip.mini{min-height:38px; padding:9px 12px; font-size:12.5px; border-radius:10px}
+.warnnote{font-size:12px; line-height:1.55; color:var(--accent); margin-top:9px;
+  display:flex; gap:7px; align-items:flex-start}
+.warnnote svg{width:14px; height:14px; flex:none; margin-top:2px}
 
-        input[type="range"] {
-            -webkit-appearance: none; appearance: none; width: 100%; height: 6px; /* Thinner */
-            background: #e2e8f0; border-radius: 3px; outline: none; opacity: 0.8; transition: opacity .2s;
-            margin-top: 10px; 
-        }
-        input[type="range"]:hover { opacity: 1; }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none; appearance: none; width: 22px; height: 22px; /* Slightly larger thumb */
-            background: #7E6AF0; /* Main accent purple */
-            border-radius: 50%; cursor: pointer;
-            border: 3px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
+/* touch-action kills the 300ms tap delay; min-height keeps every target thumb-sized. */
+button{font-family:inherit; cursor:pointer; border:none; touch-action:manipulation}
+:focus-visible{outline:2.5px solid var(--accent); outline-offset:2px; border-radius:6px}
+.btn{width:100%; min-height:50px; padding:15px; border-radius:14px; font-size:15px; font-weight:700;
+  background:var(--charcoal); color:var(--on-ink); transition:opacity .15s}
+.btn:active{opacity:.75}
+.btn.ghost{background:transparent; color:var(--charcoal); box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.accent{background:var(--accent); color:#FFFFFF}
+.btn.sm{min-height:44px; padding:11px; font-size:13.5px; border-radius:11px}
+.linkbtn{background:none; color:var(--muted); font-size:13px; text-decoration:underline;
+  padding:12px 0; min-height:44px}
+.linkbtn.danger{color:var(--accent)}
 
-        .mood-visuals-container { display: flex; justify-content: space-around; align-items: center; margin-bottom: 0.75rem; }
-        .mood-visual-item { width: 72px; height: 72px; display: flex; justify-content: center; align-items: center; }
-        .mood-visual-item svg { max-width: 100%; max-height: 100%; }
-        .stylized-face-icon svg { border: none; border-radius: 0.5rem; background-color: transparent; }
+label{display:block; font-size:13px; font-weight:700; margin-bottom:6px}
+/* 16px is not a taste call: Safari force-zooms any focused field below it and the
+   layout never comes back. */
+input[type=text],input[type=date],select,textarea{
+  width:100%; min-height:48px; padding:12px 13px; border-radius:12px; border:1.5px solid var(--line);
+  background:var(--card); font-family:inherit; font-size:16px; color:var(--charcoal)}
+input[type=date]{display:block; -webkit-appearance:none; appearance:none}
+textarea{resize:vertical; min-height:84px; font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)}
+.field{margin-bottom:16px}
 
-        #avatarPreviewSetup { width: 80px; height: 80px; margin: 10px auto; border: 1px solid #d1d1d1; border-radius: 0.75rem; background-color: #f1f1f1; display: flex; justify-content: center; align-items: center; }
-        #avatarPreviewSetup svg { width: 100%; height: 100%; }
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{min-height:44px; padding:12px 15px; border-radius:12px; font-size:13.5px; font-weight:700;
+  background:var(--card); box-shadow:inset 0 0 0 1.5px var(--line); color:var(--muted);
+  transition:box-shadow .14s, color .14s, background .14s}
+.chip.on{background:var(--charcoal); color:var(--on-ink); box-shadow:none}
 
-        .small-thermometer-icon { width: 24px; height: 60px; border: 2px solid #9ca3af; border-radius: 12px 12px 5px 5px; position: relative; background-color: #f8fafc; }
-        .small-thermometer-bulb { width: 12px; height: 12px; background-color: #ef4444; border-radius: 50%; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); }
-        .small-thermometer-fill { width: 8px; background-color: #ef4444; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); border-radius: 4px 4px 0 0; transition: height 0.3s ease, background-color 0.3s ease; height: 0%; }
+/* The tabs stay put while the day scrolls under them: on a phone they are the
+   only way back out of a tab and they were scrolling off the top. */
+.tabs{display:flex; gap:4px; padding:5px; background:var(--line); border-radius:14px;
+  margin-bottom:18px; position:sticky; top:0; z-index:10;
+  box-shadow:0 0 0 6px var(--cream)}
+.tab{flex:1; min-height:42px; padding:11px 6px; border-radius:9px; font-size:13px; font-weight:700;
+  background:transparent; color:var(--muted)}
+.tab.on{background:var(--card); color:var(--charcoal); box-shadow:0 1px 2px rgba(0,0,0,.08)}
 
-        /* New Refined Color Palette */
-        .menstruation-text { color: #6A7FDB; } .menstruation-bg { background-color: #EAEFFF; } 
-        .follicular-text { color: #50A288; } .follicular-bg { background-color: #E4F5EF; }
-        .late-follicular-text { color: #5AB2A6; } .late-follicular-bg { background-color: #E6F7F5; } 
-        .ovulation-text { color: #E37C99; } .ovulation-bg { background-color: #FCEFF3; }
-        .early-luteal-text { color: #58A4B0; } .early-luteal-bg { background-color: #E6F5F7; }
-        .mid-luteal-text { color: #D98E61; } .mid-luteal-bg { background-color: #FBEFDF; }
-        .late-luteal-text { color: #C97A58; } .late-luteal-bg { background-color: #F9EBE5; }
-        .default-text { color: #64748b; } .default-bg { background-color: #f1f5f9; } 
+.phasecard{border-radius:24px; padding:26px 20px 22px; margin-bottom:14px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:13px; position:relative}
+.phaselabel{font-family:var(--serif); font-size:27px; font-weight:600; letter-spacing:-.4px;
+  margin-bottom:3px; line-height:1.14}
+.phasesub{font-size:11px; font-weight:700; opacity:.72; text-transform:uppercase; letter-spacing:1px}
+.ring{width:92px; height:92px; flex:none}
+.ring .seg{transition:opacity .3s, stroke .3s}
 
-        .btn-primary { background-color: #7E6AF0; color: white; padding: 0.75rem 1.5rem; border-radius: 0.75rem; font-weight: 600; text-align: center; cursor: pointer; transition: background-color 0.2s; box-shadow: 0 2px 8px rgba(126, 106, 240, 0.3); }
-        .btn-primary:hover { background-color: #6954e0; }
-        .btn-danger { background-color: #EF4444; color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; text-align: center; cursor: pointer; transition: background-color 0.2s; font-size: 0.8rem; }
-        .btn-danger:hover { background-color: #DC2626; }
-        .btn-secondary { background-color: #8B5CF6; color: white; padding: 0.5rem 1rem; border-radius: 0.375rem; font-weight: 500; text-align: center; cursor: pointer; transition: background-color 0.2s; font-size: 0.8rem; margin-top: 8px; }
-        .btn-secondary:hover { background-color: #7C3AED; }
-        
-        .hidden { display: none !important; } 
+/* Her line, and the one place the page is allowed to feel like writing rather than
+   interface. Serif, generous, and the largest thing on the card. */
+.quote{font-family:var(--serif); font-size:19.5px; line-height:1.5; font-weight:400;
+  color:var(--charcoal); margin-bottom:0; letter-spacing:-.15px; text-wrap:pretty}
+.sugg{margin-top:16px; padding-top:15px; border-top:1px solid var(--line); font-size:14px;
+  line-height:1.55; color:var(--muted); display:flex; gap:10px}
+.sugg svg{width:15px; height:15px; flex:none; margin-top:3px; color:var(--accent)}
 
-        .graph-legend { display: flex; justify-content: center; gap: 12px; font-size: 0.75rem; margin-bottom: 8px; }
-        .legend-item { display: flex; align-items: center; gap: 4px; }
-        .legend-color-box { width: 10px; height: 10px; border-radius: 2px; }
-        #recommendationText { font-size: 0.85rem; color: #363434; line-height: 1.6; text-align: left; padding: 0 4px; position: relative; min-height: 40px; }
-        .user-info-header { text-align: center; margin-bottom: 8px; color: #363434; }
-        .user-info-header p { font-size: 0.9rem; line-height: 1.4; }
-        .user-info-header .user-name { font-weight: 600; font-size: 1rem; }
-        .setup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-        .span-col-2 { grid-column: span 2 / span 2; }
-        .suggestion-checkboxes { margin-top: 0.75rem; margin-bottom: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
-        .suggestion-checkboxes label { display: flex; align-items: center; font-size: 0.8rem; color: #374151; cursor: pointer; }
-        .suggestion-checkboxes input[type="checkbox"] { margin-right: 0.5rem; height: 1rem; width: 1rem; accent-color: #7E6AF0; }
+.person{display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:none}
+.avatar{width:38px; height:38px; border-radius:50%; flex:none; display:flex; align-items:center;
+  justify-content:center; font-weight:800; font-size:14px; color:#fff}
+.person .meta{flex:1; min-width:0}
+.person .nm{font-size:14.5px; font-weight:700}
+.person .dt{font-size:11.5px; color:var(--muted); margin-top:1px}
+.badge{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px;
+  padding:3px 7px; border-radius:6px; background:var(--line); color:var(--muted)}
+.badge.warn{background:color-mix(in srgb, var(--card) 78%, #AE2F4E); color:var(--accent)}
 
-        /* Welcome Screen Styles */
-        #welcomeArtwork { width: 150px; height: 150px; margin: 2rem auto; }
-        #welcomeScreen .welcome-text { color: #52525B; line-height: 1.6; font-size: 0.95rem; text-align: center; }
-        #welcomeScreen .welcome-text p { margin-bottom: 1rem; }
-        
-        /* Modal Styles */
-        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background-color: white; padding: 20px; border-radius: 1rem; width: 90%; max-width: 340px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
-        .modal-content p { margin-bottom: 16px; font-size: 1rem; color: #334155; }
+.pactions{display:flex; flex-direction:column; align-items:flex-end; gap:0; flex:none; margin-left:8px}
+.pactions .linkbtn{padding:5px 0; min-height:0; font-size:12.5px}
 
-    </style>
+.empty{text-align:center; padding:34px 10px; color:var(--muted); font-size:14px; line-height:1.6}
+
+.linkbox{background:var(--line); border-radius:12px; padding:12px; font-family:ui-monospace,Menlo,monospace;
+  font-size:10.5px; word-break:break-all; line-height:1.5; color:var(--muted); max-height:96px; overflow-y:auto}
+
+.notice{background:color-mix(in srgb, var(--card) 84%, #E39B1F); border-radius:14px; padding:14px;
+  font-size:12.5px; line-height:1.6; color:var(--charcoal); margin-bottom:14px; opacity:.94}
+.notice strong{font-weight:800}
+
+.dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px; vertical-align:middle}
+
+/* forward timeline */
+.tlwrap{margin-bottom:14px}
+.tlrow{display:flex; gap:7px; overflow-x:auto; padding:2px 2px 8px; scroll-snap-type:x proximity;
+  -webkit-overflow-scrolling:touch}
+.tlrow::-webkit-scrollbar{height:4px}
+.tlrow::-webkit-scrollbar-thumb{background:var(--line); border-radius:2px}
+.tl{flex:none; width:48px; min-height:46px; padding:4px 0; background:none; scroll-snap-align:start;
+  display:flex; flex-direction:column; align-items:stretch; gap:6px; transition:transform .14s}
+.tl.on{transform:translateY(-2px)}
+.tl-lab{display:flex; flex-direction:column; align-items:center; gap:1px}
+.tl-d{font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted)}
+.tl-n{font-size:14px; font-weight:800; line-height:1; color:var(--muted); transition:color .14s}
+.tl.on .tl-d, .tl.on .tl-n{color:var(--charcoal)}
+/* 2px surface gap between fills, per mark spec: the band is inset, not butted */
+.tl-bar{height:10px; border-radius:5px; margin:0 1px; opacity:.42; transition:opacity .14s, box-shadow .14s}
+.tl.on .tl-bar{opacity:1; box-shadow:0 0 0 2px var(--cream), 0 0 0 3.5px var(--charcoal)}
+.dayhead{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.6px;
+  color:var(--muted); text-align:center; margin-bottom:9px}
+
+hr{border:none; border-top:1px solid var(--line); margin:18px 0}
+.toast{position:absolute; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px);
+  background:var(--charcoal); color:var(--on-ink); padding:11px 18px; border-radius:11px; font-size:13px;
+  font-weight:600; transition:transform .25s; z-index:20; white-space:nowrap}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.art{display:flex; justify-content:center; margin:22px 0 26px}
+.art svg{width:168px}
+ul.plainlist{list-style:none; margin-bottom:14px}
+ul.plainlist li{font-size:14px; line-height:1.55; color:var(--muted); padding-left:16px; position:relative; margin-bottom:8px}
+ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px; height:5px;
+  border-radius:50%; background:var(--accent)}
+
+/* The date field and the Add button sit on one row and the button was being crushed. */
+.daterow{display:flex; gap:8px; align-items:stretch}
+.daterow input{flex:1; min-width:0}
+.daterow .btn{width:auto; flex:none; padding:11px 18px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+  .toast{transition:none}
+}
+</style>
 </head>
 <body>
-    <div class="iphone-container">
-        <div id="welcomeScreen" class="app-screen hidden">
-            <header class="text-center mb-2">
-                 <h1 class="text-3xl font-bold text-slate-800">Welcome to Hermometer</h1>
-            </header>
-            <div id="welcomeArtwork"></div>
-            <div class="welcome-text flex-grow">
-                <p>The menstrual cycle can feel like unfamiliar territory. But if you’re here, it means you care, and that’s a great start.</p>
-                <p>Hermometer is here to help you understand the shifts in mood, energy, and emotions your partner may experience throughout her cycle. It’s not about stereotypes. It’s about empathy, timing, and being more in sync.</p>
-                <p>This app isn’t medical advice, but it is a tool for connection, insight, and maybe a few laughs along the way.</p>
-            </div>
-            <button id="proceedToSetupBtn" class="btn-primary w-full mt-4">Ready? Let’s go.</button>
-        </div>
+<div class="phone">
 
-        <div id="setupScreen" class="app-screen hidden"> 
-            <header class="text-center mb-6">
-                <h1 class="text-2xl font-bold">Let's capture some details about your better half...</h1>
-                <p class="text-sm text-slate-500 mt-2">This helps personalize the experience.</p>
-            </header>
-            <section class="space-y-4 flex-grow">
-                <div class="span-col-2">
-                    <label for="partnerName" class="block text-xs font-medium text-slate-700 mb-1">Her Name</label>
-                    <input type="text" id="partnerName" name="partnerName" placeholder="E.g., Sarah">
-                </div>
-                <div class="span-col-2">
-                    <label for="lmpDateSetup" class="block text-xs font-medium text-slate-700 mb-1">Her Last Menstruation Date (1st day)</label>
-                    <input type="date" id="lmpDateSetup" name="lmpDateSetup">
-                </div>
-                
-                <h2 class="text-lg font-semibold text-slate-700 mt-4 pt-2 border-t border-slate-200 span-col-2">Avatar Customization</h2>
-                <p class="text-xs text-slate-500 span-col-2 -mt-3 mb-2 text-center">You might want to make this closer to how she looks, but it's not essential.</p>
-                <div id="avatarPreviewSetup"><svg viewBox="0 0 24 24"></svg></div> 
-                <div class="setup-grid">
-                    <div>
-                        <label for="faceShape" class="block text-xs font-medium text-slate-700 mb-1">Face Shape</label>
-                        <select id="faceShape" name="faceShape">
-                            <option value="oval">Oval</option>
-                            <option value="round">Round</option>
-                            <option value="square">Square</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="skinTone" class="block text-xs font-medium text-slate-700 mb-1">Skin Tone</label>
-                        <input type="color" id="skinTone" name="skinTone" value="#F0C0A0">
-                    </div>
-                     <div>
-                        <label for="eyeColor" class="block text-xs font-medium text-slate-700 mb-1">Eye Color</label>
-                        <input type="color" id="eyeColor" name="eyeColor" value="#5080C0">
-                    </div>
-                    <div>
-                        <label for="eyeShape" class="block text-xs font-medium text-slate-700 mb-1">Eye Shape</label>
-                        <select id="eyeShape" name="eyeShape">
-                            <option value="almond">Almond</option>
-                            <option value="round_eyes">Round</option>
-                            <option value="upturned">Upturned</option>
-                        </select>
-                    </div>
-                    <div class="span-col-2">
-                        <label for="lipShape" class="block text-xs font-medium text-slate-700 mb-1">Lip Shape</label>
-                         <select id="lipShape" name="lipShape">
-                            <option value="natural">Natural</option>
-                            <option value="full_lips">Full</option>
-                            <option value="thin_lips">Thin</option>
-                        </select>
-                    </div>
-                </div>
+  <!-- ============ OWNER: WELCOME ============ -->
+  <div class="screen active" id="s-welcome">
+    <div class="brand">
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M14 3.4 A10.6 10.6 0 0 1 22.9 8.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M23.8 9.9 A10.6 10.6 0 0 1 23.5 19.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M22.4 20.8 A10.6 10.6 0 0 1 14.7 24.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M13.1 24.5 A10.6 10.6 0 0 1 5.7 20.4" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M4.6 19 A10.6 10.6 0 0 1 4.3 9.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M5.3 8.1 A10.6 10.6 0 0 1 12.6 3.5" stroke="#AE2F4E" stroke-width="4" opacity="1"/></g></svg>
+      <span>Hermometer</span>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#AE2F4E"/><stop offset=".35" stop-color="#E39B1F"/><stop offset=".7" stop-color="#5FAF50"/><stop offset="1" stop-color="#1C7CB8"/></linearGradient></defs><circle cx="60" cy="60" r="42" stroke="currentColor" stroke-width="1.5" opacity=".14"/><circle cx="60" cy="60" r="30" stroke="currentColor" stroke-width="1.5" opacity=".1"/><path d="M60 18 A42 42 0 1 1 24.6 81" stroke="url(#ag)" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="60" cy="18" r="6" fill="#AE2F4E"/></svg>
+    </div>
+    <h1>Your cycle affects how you feel.</h1>
+    <p style="margin-top:12px">The people around you mostly can't see it, and explaining it every month gets old.</p>
+    <p>This is a way to let them know where you are, without having to say it out loud each time. You choose who gets a window, how much they see, and what it sounds like.</p>
+    <p>Some people get the science. Some people get the jokes. Some people get neither, because you didn't invite them.</p>
+    <div class="spacer"></div>
+    <button class="btn" onclick="openDisclaimer('welcome')">Let's set it up</button>
+  </div>
 
-                <button id="startTrackingBtn" class="btn-primary w-full mt-4 span-col-2">Save & Continue</button>
-            </section>
-             <footer class="text-center mt-auto pt-4">
-                <button id="resetAppBtn" class="text-sm text-gray-500 hover:text-red-600 underline">Start Over & Reset App</button>
-             </footer>
-        </div>
+  <!-- ============ OWNER: DISCLAIMER ============ -->
+  <div class="screen" id="s-disclaimer">
+    <div class="topbar">
+      <button class="back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span id="disc-back">Back</span>
+      </button>
+    </div>
+    <h2>Before you start, four things.</h2>
+    <div class="card">
+      <h3>This is yours</h3>
+      <p style="margin:0">Your dates stay on your phone. Nothing is uploaded and there is no account. When you invite someone, you send them a link that reads your cycle without storing it anywhere.</p>
+    </div>
+    <div class="card">
+      <h3>Anyone with the link can open it</h3>
+      <p style="margin:0">Treat it like a house key. Send it directly to the person you mean, and revoke it if that changes.</p>
+    </div>
+    <div class="card">
+      <h3>It's a prediction, not a fact</h3>
+      <p style="margin:0">Hermometer works from the dates you give it and averages them. Cycles move. Stress, travel, illness and medication all move them further. Some days it will be wrong, and it will tell you when it isn't confident.</p>
+    </div>
+    <div class="card">
+      <h3>It isn't medical</h3>
+      <p style="margin:0">Not contraception, not a fertility tool, not a diagnosis. If something feels wrong with your body, talk to a doctor, not an app.</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="disc-ok" onclick="ackDisclaimer()">Got it</button>
+  </div>
 
-        <div id="mainScreen" class="app-screen hidden">
-            <div class="main-content-area">
-                <header class="app-header-container"> 
-                    <div id="appIconDisplay"></div>
-                    <h1 class="text-2xl font-bold">Hermometer</h1> 
-                </header>
-                <div id="userInfoHeader" class="user-info-header"></div>
-                <section class="card space-y-3"> 
-                    <div>
-                        <label for="outlookDateSlider" class="block text-sm font-medium mb-1">Outlook for Date:</label>
-                        <div class="slider-container">
-                            <div id="sliderHighlightTrack" class="slider-highlight-track"></div>
-                            <input type="range" id="outlookDateSlider" name="outlookDateSlider" min="0" max="60" value="0">
-                        </div>
-                        <div id="outlookDateDisplay" class="text-sm text-slate-500 text-center">Today</div>
-                    </div>
-                    <div id="suggestionCheckboxesContainer" class="suggestion-checkboxes hidden"> 
-                        <label id="dinnerDateLabel"><input type="checkbox" id="dinnerDateCheckbox"> Suggest: Best for a date night</label>
-                        <label id="bizTripLabel"><input type="checkbox" id="bizTripCheckbox"> Consider: I'll be leaving for a business trip</label>
-                        <label><input type="checkbox" id="lazySundaysCheckbox"> Support: I love lazy Sundays</label>
-                    </div>
-                </section>
-                <section id="output-section" class="card text-center p-3"> 
-                    <div class="mood-visuals-container">
-                        <div id="smallThermometerDisplay" class="mood-visual-item"></div>
-                        <div id="avatarDisplay" class="mood-visual-item stylized-face-icon"></div>
-                        <div id="phaseIconDisplay" class="mood-visual-item"></div>
-                    </div>
-                    <div id="moodTextDisplay"></div>
-                </section>
-                
-                <section id="recommendationSection" class="card">
-                    <div class="flex justify-between items-center mb-2">
-                        <label for="mainSuggestionTone" class="block text-sm font-medium">Suggestion Tone:</label>
-                        <select id="mainSuggestionTone" name="mainSuggestionTone" class="w-1/2 text-sm p-1 rounded-md">
-                            <option value="easygoing">Easygoing</option>
-                            <option value="scientific">Scientific</option>
-                            <option value="dude_mode">Dude Mode</option>
-                        </select>
-                    </div>
-                    <div id="recommendationText"></div>
-                     <button id="getDateIdeaBtn" class="btn-secondary w-full mt-3">✨ Get a Date Idea</button>
-                </section>
-                <section id="hormoneGraphContainer" class="card">
-                    <h3>Hormone Levels Overview</h3>
-                    <div class="graph-legend">
-                        <span class="legend-item"><span class="legend-color-box" style="background-color: #E37C99;"></span>Estrogen</span>
-                        <span class="legend-item"><span class="legend-color-box" style="background-color: #58A4B0;"></span>Progesterone</span>
-                        <span class="legend-item"><span class="legend-color-box" style="background-color: #A594F9;"></span>Testosterone</span>
-                    </div>
-                    <svg id="hormoneChart" width="100%" height="120" viewBox="0 0 300 120"></svg>
-                </section>
-                <footer class="text-center mt-auto pt-2">
-                     <button id="resetSetupBtn" class="text-sm text-gray-500 hover:text-gray-800 underline mb-1">Settings & Avatar</button>
-                    <p class="text-xs text-gray-400">Disclaimer: Generalized info.</p>
-                </footer>
-            </div>
-        </div>
+  <!-- ============ OWNER: SETUP ============ -->
+  <div class="screen" id="s-setup">
+    <h2>A few details</h2>
+    <p class="small" style="margin-bottom:20px">Only you see this screen.</p>
 
-        <div id="dateIdeaModal" class="modal-overlay hidden">
-            <div class="modal-content">
-                <h3 class="text-lg font-semibold text-slate-800 mb-4">Date Night Idea!</h3>
-                <div id="dateIdeaText"></div>
-                <button id="closeDateIdeaModal" class="btn-primary mt-4">Got it!</button>
-            </div>
-        </div>
-        
-        <div id="confirmResetModal" class="modal-overlay hidden">
-            <div class="modal-content">
-                <h3 class="text-lg font-semibold text-slate-800 mb-2">Reset App?</h3>
-                <p id="confirmResetText" class="text-sm text-gray-600 mb-4">Are you sure you want to reset all your data? This cannot be undone.</p>
-                <div class="flex justify-around">
-                    <button id="cancelResetBtn" class="btn-primary" style="background-color: #64748B;">Cancel</button>
-                    <button id="confirmResetBtn" class="btn-danger">Yes, Reset</button>
-                </div>
-            </div>
-        </div>
+    <div class="field">
+      <label for="f-name">What should people see you called?</label>
+      <input type="text" id="f-name" placeholder="Maria" autocomplete="off">
     </div>
 
-    <script>
-        // DOM Elements
-        const welcomeScreen = document.getElementById('welcomeScreen');
-        const setupScreen = document.getElementById('setupScreen');
-        const mainScreen = document.getElementById('mainScreen');
-        const proceedToSetupBtn = document.getElementById('proceedToSetupBtn');
-        const partnerNameInput = document.getElementById('partnerName');
-        const lmpDateSetupInput = document.getElementById('lmpDateSetup');
-        const mainSuggestionToneSelect = document.getElementById('mainSuggestionTone'); 
-        const startTrackingBtn = document.getElementById('startTrackingBtn');
-        const resetSetupBtn = document.getElementById('resetSetupBtn');
-        const resetAppBtn = document.getElementById('resetAppBtn');
-        const userInfoHeaderDiv = document.getElementById('userInfoHeader');
-        const appIconDisplay = document.getElementById('appIconDisplay'); 
-        const welcomeArtwork = document.getElementById('welcomeArtwork');
-        
-        const avatarPreviewSetupDiv = document.getElementById('avatarPreviewSetup');
-        const faceShapeSelect = document.getElementById('faceShape');
-        const skinToneInput = document.getElementById('skinTone');
-        const eyeColorInput = document.getElementById('eyeColor');
-        const eyeShapeSelect = document.getElementById('eyeShape');
-        const lipShapeSelect = document.getElementById('lipShape');
+    <div class="field">
+      <label>Where should your dates come from?</label>
+      <div class="chips" id="f-src">
+        <button class="chip" data-v="health" onclick="pickSrc(this)">Apple Health</button>
+        <button class="chip on" data-v="manual" onclick="pickSrc(this)">I'll type it in</button>
+      </div>
+      <p class="tiny" style="margin-top:9px" id="src-note">One date is enough to start. You can add older ones later and the estimate sharpens.</p>
+    </div>
 
-        const outlookDateSlider = document.getElementById('outlookDateSlider');
-        const outlookDateDisplay = document.getElementById('outlookDateDisplay');
-        const sliderHighlightTrack = document.getElementById('sliderHighlightTrack'); 
-        const suggestionCheckboxesContainer = document.getElementById('suggestionCheckboxesContainer'); 
-        const dinnerDateCheckbox = document.getElementById('dinnerDateCheckbox');
-        const bizTripCheckbox = document.getElementById('bizTripCheckbox');
-        const lazySundaysCheckbox = document.getElementById('lazySundaysCheckbox');
-        
-        const outputSection = document.getElementById('output-section');
-        const smallThermometerDisplay = document.getElementById('smallThermometerDisplay');
-        const avatarDisplay = document.getElementById('avatarDisplay');
-        const phaseIconDisplay = document.getElementById('phaseIconDisplay');
-        const moodTextDisplay = document.getElementById('moodTextDisplay');
-        
-        const hormoneChartSVG = document.getElementById('hormoneChart');
-        const recommendationTextDiv = document.getElementById('recommendationText');
-        const getDateIdeaBtn = document.getElementById('getDateIdeaBtn');
-        const dateIdeaModal = document.getElementById('dateIdeaModal');
-        const dateIdeaText = document.getElementById('dateIdeaText');
-        const closeDateIdeaModal = document.getElementById('closeDateIdeaModal');
-        
-        const confirmResetModal = document.getElementById('confirmResetModal');
-        const cancelResetBtn = document.getElementById('cancelResetBtn');
-        const confirmResetBtn = document.getElementById('confirmResetBtn');
+    <div class="notice" id="health-note" style="display:none">
+      <strong>Health needs the iPhone app.</strong> A web page can't read HealthKit, so import arrives with the real app. If you already track with Flo, Clue, or the built-in cycle tracking, your dates are in Health and will come across then. For now, type the last one.
+    </div>
 
-        let currentPartnerName = "User";
-        let currentLmpDate = null;
-        let currentSuggestionTone = "easygoing";
-        
-        const empathyWaveIconSVG = `
-            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs><linearGradient id="waveGrad" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" style="stop-color:#6A7FDB;" /><stop offset="50%" style="stop-color:#E37C99;" /><stop offset="100%" style="stop-color:#D98E61;" /></linearGradient></defs>
-                <path d="M14 22.4C10.6 19.5 8 17.2 8 14C8 11.2 10.1 9 12.5 9C14.1 9 15.6 9.9 16.5 11.3L17.5 9.9C18.4 8.5 19.9 7.6 21.5 7.6C23.9 7.6 26 9.8 26 12.6C26 15.8 23.4 18.1 20 21L14 26L8 21C4.6 18.1 2 15.8 2 12.6C2 9.8 4.1 7.6 6.5 7.6C8.1 7.6 9.6 8.5 10.5 9.9L11.5 11.3C12.4 9.9 13.9 9 15.5 9C17.9 9 20 11.2 20 14C20 17.2 17.4 19.5 14 22.4Z" fill="#D1D5DB" fill-opacity="0.5"/>
-                <path d="M2 14.5 Q8 17.5 14 14.5 T26 14.5" stroke="url(#waveGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-            </svg>`;
+    <div class="field">
+      <label for="f-lmp">First day of your last period</label>
+      <input type="date" id="f-lmp">
+    </div>
 
-        const welcomeArtworkSVG = `
-            <svg viewBox="0 0 100 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs><linearGradient id="artWaveGrad" x1="0%" y1="50%" x2="100%" y2="50%"><stop offset="0%" style="stop-color:#6A7FDB;" /><stop offset="50%" style="stop-color:#E37C99;" /><stop offset="100%" style="stop-color:#D98E61;" /></linearGradient></defs>
-                <path d="M75 75 C 65 78 50 70 50 55 C 50 35 65 25 78 22 C 90 19 98 30 95 45 C 92 60 85 72 75 75 Z" fill="#D1D5DB" opacity="0.4"/>
-                <path d="M25 78 C 35 81 50 73 50 58 C 50 38 35 28 22 25 C 10 22 2 33 5 48 C 8 63 15 75 25 78 Z" fill="#363434" opacity="0.9"/>
-                <path d="M60 55 Q70 60 80 55 T90 58" stroke="url(#artWaveGrad)" stroke-width="3" fill="none" stroke-linecap="round"/>
-            </svg>`;
-        
-        let currentAvatarConfig = {
-            faceShape: 'oval', skinTone: '#F0C0A0',
-            eyeColor: '#5080C0', eyeShape: 'almond',
-            lipShape: 'natural'
-        };
+    <div class="field">
+      <label>Is your cycle usually predictable?</label>
+      <div class="chips" id="f-pred">
+        <button class="chip on" data-v="1" onclick="pickPred(this)">Fairly predictable</button>
+        <button class="chip" data-v="0" onclick="pickPred(this)">Not really</button>
+      </div>
+      <p class="tiny" style="margin-top:9px" id="pred-note">Hermometer will estimate your phases and improve as you log more periods.</p>
+    </div>
 
-        const aiGeneratedResponses = {
-            dude_mode: {
-                menstruation: ["Red flag week. She's basically a bear with a sore head. Keep chocolate supplies high, complaints low, and maybe offer to do the dishes without being asked. Survival mode: ON."],
-                follicular: ["The storm has passed, sun's peeking out. She's probably in a decent mood. Don't mess it up. Maybe even suggest doing something *she* likes for a change."],
-                'late-follicular': ["Energy is ramping up for the main event. Good time to make plans for the weekend. Just be agreeable."],
-                ovulation: ["Alright, Casanova, this is your green light. She's biologically programmed to be more receptive. Send that flirty text. You know the drill... or you should by now. Go time!"],
-                'early-luteal': ["Coast is relatively clear. Don't rock the boat. She's not peak-flirty, but probably not plotting your demise either. Maintain status quo, soldier."],
-                'mid-luteal': ["The tides are turning, my friend. Proceed with caution. Any sudden moves could be met with unexpected turbulence."],
-                'late-luteal': ["Danger Zone! PMS approaching. Think of it like navigating a minefield in clown shoes. Avoid sudden movements, controversial topics, and for the love of all that's holy, don't ask 'Are you on your period?'. Just... be less annoying."],
-                default: ["When in doubt, assume nothing and maybe bring snacks. Can't go too wrong with snacks."]
-            },
-            dateIdeas: {
-                menstruation: ["How about a cozy movie night in with all her favorite snacks and a warm blanket?", "A quiet, relaxing evening at home with takeout from her favorite restaurant sounds perfect.", "Let's build a pillow fort and binge-watch a new series together."],
-                follicular: ["Let's try that new restaurant or food truck we've been talking about.", "A scenic hike or a long walk somewhere beautiful would be great for this energy level.", "How about we tackle a fun project together, like painting that bookshelf?"],
-                'late-follicular': ["Let's go out dancing or to a place with live music and lots of energy.", "A spontaneous trip to a nearby town for the day could be a fun adventure.", "How about we host a small get-together with our closest friends this weekend?"],
-                ovulation: ["A fancy dinner date at that place you love, just the two of us.", "Let's hit up a fun social event, like an art opening or a street festival.", "A romantic evening walk followed by drinks at a rooftop bar would be amazing."],
-                'early-luteal': ["How about a relaxed picnic in the park with a good book and some wine?", "A chill night of cooking a nice meal together sounds perfect.", "Let's visit a quiet museum or art gallery we haven't been to yet."],
-                'mid-luteal': ["A relaxing at-home spa night with face masks and a chill playlist is a great bet.", "Watch a comforting, nostalgic movie from her childhood.", "Let's just order a pizza and enjoy a quiet, easy evening together."],
-                'late-luteal': ["Let's have a super-chill movie marathon with all the best comfort food.", "How about I take care of everything tonight so you can just relax?", "A quiet evening with a good book and a cup of tea sounds like the perfect plan."],
-                default: ["How about we just order some food and watch a movie?"]
-            }
-        };
+    <div class="notice">
+      <strong>Later:</strong> add your previous period dates in Settings and the estimate gets sharper. Three cycles is enough to stop guessing at 28 days.
+    </div>
 
-        const cyclePhaseIcons = { /* ... (same as before) ... */ 
-            menstruation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.93 11.93a9 9 0 0 0-17.86 0"></path><path d="M12 2v4"></path><path d="M12 18v4"></path><path d="M4.93 4.93l2.83 2.83"></path><path d="M16.24 16.24l2.83 2.83"></path><path d="M2 12h4"></path><path d="M18 12h4"></path><path d="M4.93 19.07l2.83-2.83"></path><path d="M16.24 7.76l2.83-2.83"></path><circle cx="12" cy="12" r="3" fill="currentColor" opacity="0.3"></circle></svg>`,
-            follicular: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-10 10c0 3.34 1.64 6.35 4.22 8.22"></path><path d="M12 22a10 10 0 0 0 10-10c0-3.34-1.64-6.35-4.22-8.22"></path><path d="M12 6v12"></path><path d="M16 10l-4 4-4-4"></path></svg>`,
-            ovulation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>`,
-            'early-luteal': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22A10 10 0 1 1 12 2a10 10 0 0 1 0 20z"></path><path d="M12 8v8"></path><path d="M8.5 14.5L12 11l3.5 3.5"></path></svg>`,
-            'late-luteal': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`,
-            default: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>`
-        };
-        function getFaceSVG(config, mood) { /* ... (same as before, no hair) ... */ 
-            const { faceShape, skinTone, eyeColor, eyeShape, lipShape } = config;
-            const { eyeType, mouthType, eyebrowType } = mood; 
-            let facePath = ''; let faceYOffset = 0;
-            switch (faceShape) {
-                case 'round': facePath = `<circle cx="12" cy="${12 + faceYOffset}" r="9.5" fill="${skinTone}" stroke="${skinTone}" stroke-width="0.5"/>`; break;
-                case 'square': facePath = `<rect x="2.5" y="${2.5 + faceYOffset}" width="19" height="19" rx="2" fill="${skinTone}" stroke="${skinTone}" stroke-width="0.5"/>`; break;
-                case 'oval': default: facePath = `<ellipse cx="12" cy="12.5" rx="8" ry="9.5" fill="${skinTone}" stroke="${skinTone}" stroke-width="0.5"/>`; break;
-            }
-            let baseEyes = ''; const eyeY = 10.5; 
-            switch(eyeShape) {
-                case 'round_eyes': baseEyes = `<circle cx="8.5" cy="${eyeY}" r="2" fill="${eyeColor}"/><circle cx="15.5" cy="${eyeY}" r="2" fill="${eyeColor}"/>`; break;
-                case 'upturned': baseEyes = `<ellipse cx="8.5" cy="${eyeY}" rx="2.3" ry="1.7" transform="rotate(-15 8.5 ${eyeY})" fill="${eyeColor}"/> <ellipse cx="15.5" cy="${eyeY}" rx="2.3" ry="1.7" transform="rotate(-15 15.5 ${eyeY})" fill="${eyeColor}"/>`; break;
-                case 'almond': default: baseEyes = `<ellipse cx="8.5" cy="${eyeY}" rx="2.4" ry="1.7" fill="${eyeColor}"/><ellipse cx="15.5" cy="${eyeY}" rx="2.4" ry="1.7" fill="${eyeColor}"/>`; break;
-            }
-            let moodEyeOverlay = ''; const pupilColor = "#111827"; 
-            switch(eyeType) {
-                case 'sleepy': moodEyeOverlay = `<path d="M6 ${eyeY-0.5} Q8.5 ${eyeY-1.5} 11 ${eyeY-0.5} M13 ${eyeY-0.5} Q15.5 ${eyeY-1.5} 18 ${eyeY-0.5}" stroke="${skinTone}" stroke-width="3" fill="none"/>`; break; 
-                case 'sparkle': moodEyeOverlay = `<circle cx="8" cy="${eyeY-0.5}" r="0.6" fill="white" opacity="0.9"/><circle cx="15" cy="${eyeY-0.5}" r="0.6" fill="white" opacity="0.9"/>`; break; 
-                case 'sensitive': moodEyeOverlay = `<path d="M7 ${eyeY+1.2} Q8.5 ${eyeY+0.5} 10 ${eyeY+1.2} M14 ${eyeY+1.2} Q15.5 ${eyeY+0.5} 17 ${eyeY+1.2}" stroke="${skinTone}" stroke-width="1.5" fill="none"/>`; break; 
-                default: moodEyeOverlay = `<circle cx="8.5" cy="${eyeY}" r="0.9" fill="${pupilColor}"/><circle cx="15.5" cy="${eyeY}" r="0.9" fill="${pupilColor}"/>`; 
-            }
-            let lipPath = ''; const lipY = 17; const lipColor = mood.lipColor || "#E58C93"; 
-            switch(lipShape) {
-                case 'full_lips': lipPath = `<path d="M8 ${lipY-0.8} Q12 ${lipY+1.2} 16 ${lipY-0.8} M8 ${lipY-0.8} Q12 ${lipY-1.8} 16 ${lipY-0.8} Z" fill="${lipColor}" />`; break;
-                case 'thin_lips': lipPath = `<line x1="8.5" y1="${lipY}" x2="15.5" y2="${lipY}" stroke="${lipColor}" stroke-width="1.5"/>`; break;
-                case 'natural': default: lipPath = `<path d="M8.5 ${lipY} Q12 ${lipY+0.6} 15.5 ${lipY} M8.5 ${lipY} Q12 ${lipY-0.6} 15.5 ${lipY} Z" fill="${lipColor}" />`; break;
-            }
-            let moodMouthOverlay = ''; const expressionColor = mood.expressionLineColor || "#4B5563"; 
-             switch(mouthType) {
-                case 'smile': moodMouthOverlay = `<path d="M8.5 ${lipY-0.2} Q12 ${lipY+1.5} 15.5 ${lipY-0.2}" stroke="${expressionColor}" stroke-width="1.2" fill="none"/>`; break;
-                case 'flirty': moodMouthOverlay = `<path d="M8.5 ${lipY} Q10 ${lipY+0.8} 12 ${lipY} Q14 ${lipY-0.8} 15.5 ${lipY}" stroke="${expressionColor}" stroke-width="1.2" fill="none"/>`; break;
-                case 'sad': moodMouthOverlay = `<path d="M8.5 ${lipY+0.8} Q12 ${lipY-0.5} 15.5 ${lipY+0.8}" stroke="${expressionColor}" stroke-width="1.2" fill="none"/>`; break;
-                case 'neutral': default: moodMouthOverlay = lipPath; break; 
-            }
-            if (mouthType !== 'neutral') lipPath = ''; 
-            let eyebrowPath = ''; const eyebrowY = eyeY - 3; const eyebrowColor = "#5B3A29"; 
-            switch(eyebrowType) {
-                case 'raised': eyebrowPath = `<path d="M6 ${eyebrowY-0.8} Q8.5 ${eyebrowY-2} 11 ${eyebrowY-0.8} M13 ${eyebrowY-0.8} Q15.5 ${eyebrowY-2} 18 ${eyebrowY-0.8}" stroke="${eyebrowColor}" stroke-width="1.5" fill="none"/>`; break;
-                case 'furrowed': eyebrowPath = `<path d="M7.5 ${eyebrowY+0.5} Q9 ${eyebrowY-0.8} 10.5 ${eyebrowY+0.5} M13.5 ${eyebrowY+0.5} Q15 ${eyebrowY-0.8} 16.5 ${eyebrowY+0.5}" stroke="${eyebrowColor}" stroke-width="1.5" fill="none"/>`; break;
-                case 'normal': default: eyebrowPath = `<path d="M6.5 ${eyebrowY} Q8.5 ${eyebrowY-1.2} 10.5 ${eyebrowY} M13.5 ${eyebrowY} Q15.5 ${eyebrowY-1.2} 17.5 ${eyebrowY}" stroke="${eyebrowColor}" stroke-width="1.5" fill="none"/>`; break;
-            }
-            return `<svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${facePath}${baseEyes}${moodEyeOverlay}${eyebrowPath}${lipPath}${moodMouthOverlay}</svg>`;
-        }
-        
-        function formatDate(date) { return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
-        function addDays(date, days) { const result = new Date(date); result.setDate(result.getDate() + days); return result; }
+    <div class="spacer"></div>
+    <button class="btn" onclick="saveSetup()">Save</button>
+  </div>
 
-        const graphWidth = 300; const graphHeight = 100; 
-        const graphPadding = { top: 15, right: 10, bottom: 20, left: 25 };
+  <!-- ============ OWNER: HOME ============ -->
+  <div class="screen" id="s-home">
+    <div class="brand" style="margin-bottom:16px">
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M14 3.4 A10.6 10.6 0 0 1 22.9 8.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M23.8 9.9 A10.6 10.6 0 0 1 23.5 19.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M22.4 20.8 A10.6 10.6 0 0 1 14.7 24.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M13.1 24.5 A10.6 10.6 0 0 1 5.7 20.4" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M4.6 19 A10.6 10.6 0 0 1 4.3 9.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M5.3 8.1 A10.6 10.6 0 0 1 12.6 3.5" stroke="#AE2F4E" stroke-width="4" opacity="1"/></g></svg>
+      <span>Hermometer</span>
+    </div>
+    <div class="tabs">
+      <button class="tab on" id="t-today" onclick="tab('today')">Today</button>
+      <button class="tab" id="t-people" onclick="tab('people')">People</button>
+      <button class="tab" id="t-set" onclick="tab('set')">Settings</button>
+    </div>
 
-        function drawHormoneGraphBase() { 
-            hormoneChartSVG.innerHTML = ''; const chartAreaWidth = graphWidth - graphPadding.left - graphPadding.right; const chartAreaHeight = graphHeight - graphPadding.top - graphPadding.bottom;
-            const xAxisLine = document.createElementNS("http://www.w3.org/2000/svg", "line"); xAxisLine.setAttribute("x1", graphPadding.left); xAxisLine.setAttribute("y1", graphHeight - graphPadding.bottom); xAxisLine.setAttribute("x2", graphWidth - graphPadding.right); xAxisLine.setAttribute("y2", graphHeight - graphPadding.bottom); xAxisLine.setAttribute("stroke", "#e5e7eb"); hormoneChartSVG.appendChild(xAxisLine);
-            for (let i = 0; i <= 28; i += 7) { const tickX = graphPadding.left + (i / 28) * chartAreaWidth; const tick = document.createElementNS("http://www.w3.org/2000/svg", "line"); tick.setAttribute("x1", tickX); tick.setAttribute("y1", graphHeight - graphPadding.bottom); tick.setAttribute("x2", tickX); tick.setAttribute("y2", graphHeight - graphPadding.bottom + 4); tick.setAttribute("stroke", "#94a3b8"); hormoneChartSVG.appendChild(tick); if (i % 7 === 0) { const label = document.createElementNS("http://www.w3.org/2000/svg", "text"); label.setAttribute("x", tickX); label.setAttribute("y", graphHeight - graphPadding.bottom + 14); label.setAttribute("text-anchor", "middle"); label.setAttribute("font-size", "8px"); label.setAttribute("fill", "#64748b"); label.textContent = i === 0 ? "1" : i; hormoneChartSVG.appendChild(label); } }
-            const scaleX = (day) => graphPadding.left + ((day - 1) / 27) * chartAreaWidth; const scaleY = (level) => graphHeight - graphPadding.bottom - (level / 100) * chartAreaHeight;
-            const estrogenData = [[1,10],[5,15],[7,25],[10,60],[12,85],[13,90],[14,70],[16,40],[20,50],[22,55],[24,45],[26,20],[28,10]]; const progesteroneData = [[1,5],[7,5],[13,10],[15,15],[18,50],[21,80],[23,70],[25,40],[28,5]]; const testosteroneData = [[1,10],[7,12],[12,20],[14,25],[16,20],[21,15],[28,10]];
-            function createPathFromData(data, color) { if (data.length < 2) return; let pathData = `M ${scaleX(data[0][0])} ${scaleY(data[0][1])}`; for (let i = 1; i < data.length; i++) { const prevX = scaleX(data[i-1][0]); const prevY = scaleY(data[i-1][1]); const currX = scaleX(data[i][0]); const currY = scaleY(data[i][1]); const cp1X = prevX + (currX - prevX) / 2; const cp1Y = prevY; const cp2X = prevX + (currX - prevX) / 2; const cp2Y = currY; pathData += ` C ${cp1X} ${cp1Y}, ${cp2X} ${cp2Y}, ${currX} ${currY}`; } const path = document.createElementNS("http://www.w3.org/2000/svg", "path"); path.setAttribute("d", pathData); path.setAttribute("stroke", color); path.setAttribute("stroke-width", "2.5"); path.setAttribute("fill", "none"); path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round"); hormoneChartSVG.appendChild(path); }
-            createPathFromData(estrogenData, "#E37C99"); createPathFromData(progesteroneData, "#58A4B0"); createPathFromData(testosteroneData, "#A594F9");
-            const indicatorLine = document.createElementNS("http://www.w3.org/2000/svg", "line"); indicatorLine.setAttribute("id", "graphIndicator"); indicatorLine.setAttribute("y1", graphPadding.top); indicatorLine.setAttribute("y2", graphHeight - graphPadding.bottom); indicatorLine.setAttribute("stroke", "#363434"); indicatorLine.setAttribute("stroke-width", "1.5"); indicatorLine.setAttribute("stroke-dasharray", "2,2"); hormoneChartSVG.appendChild(indicatorLine);
-        }
-        function updateGraphIndicator(cycleDay) { 
-            const indicator = document.getElementById('graphIndicator'); if (!indicator) return; const chartAreaWidth = graphWidth - graphPadding.left - graphPadding.right; const dayRatio = (cycleDay - 1) / 27; const xPos = graphPadding.left + dayRatio * chartAreaWidth; indicator.setAttribute("x1", xPos); indicator.setAttribute("x2", xPos);
-        }
-        
-        function updateSmallThermometerVisual(phaseClassKey, cycleDay) {
-            const thermometerIcon = `<div class="small-thermometer-icon"><div class="small-thermometer-fill"></div><div class="small-thermometer-bulb"></div></div>`;
-            smallThermometerDisplay.innerHTML = thermometerIcon; 
+    <!-- TODAY -->
+    <div id="p-today">
+      <div id="today-body"></div>
+      <h3 style="margin-top:22px">How each tone reads today</h3>
+      <div id="tone-preview"></div>
+      <button class="btn ghost sm" style="margin-top:6px" onclick="logPeriod()">My period started today</button>
+    </div>
 
-            const fillElement = smallThermometerDisplay.querySelector('.small-thermometer-fill');
-            const bulbElement = smallThermometerDisplay.querySelector('.small-thermometer-bulb');
-            if (!fillElement || !bulbElement) return;
+    <!-- PEOPLE -->
+    <div id="p-people" style="display:none">
+      <button class="btn accent" onclick="newInvite()">Invite someone</button>
+      <h3 style="margin-top:22px">Who can see you</h3>
+      <div class="card" id="people-list"></div>
+      <p class="tiny">Revoking stops the link updating. It cannot erase what someone has already seen.</p>
+    </div>
 
-            let fillPercent = 10; 
-            const colorMap = { 'menstruation': '#6A7FDB', 'follicular': '#50A288', 'late-follicular': '#5AB2A6', 'ovulation': '#E37C99', 'early-luteal': '#58A4B0', 'mid-luteal': '#D98E61', 'late-luteal': '#C97A58', 'default': '#9ca3af' };
-            const actualColor = colorMap[phaseClassKey] || '#9ca3af';
+    <!-- SETTINGS -->
+    <div id="p-set" style="display:none">
+      <div class="card">
+        <h3>Your cycle</h3>
+        <div id="set-stats"></div>
+      </div>
+      <div class="card">
+        <h3>Add a past period</h3>
+        <p class="small" style="margin-bottom:10px">Each one you add sharpens the estimate.</p>
+        <div class="daterow">
+          <input type="date" id="f-past">
+          <button class="btn sm" onclick="addPast()">Add</button>
+        </div>
+        <div id="past-list" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3>Predictability</h3>
+        <div class="chips" id="set-pred"></div>
+        <p class="tiny" style="margin-top:9px">When your cycle isn't predictable, guests only see what you write yourself. No estimates.</p>
+      </div>
+      <div class="card">
+        <h3>What each relationship grants</h3>
+        <p class="small" style="margin-bottom:12px">Change the voice, how far ahead people can look, and whether they see your cycle day and the hormone graph.</p>
+        <button class="btn ghost sm" onclick="renderAdvanced(); go('s-advanced')">Advanced sharing settings</button>
+      </div>
+      <button class="linkbtn" onclick="openDisclaimer('settings')">Read the disclaimer again</button><br>
+      <button class="linkbtn danger" onclick="askReset()">Delete everything and start over</button>
+    </div>
+  </div>
 
-            if (phaseClassKey === 'menstruation') { fillPercent = 15; 
-            } else if (phaseClassKey === 'follicular') { fillPercent = 35; 
-            } else if (phaseClassKey === 'late-follicular') { fillPercent = 60;
-            } else if (phaseClassKey === 'ovulation') { fillPercent = 90; 
-            } else if (phaseClassKey === 'early-luteal') { fillPercent = 70; 
-            } else if (phaseClassKey === 'mid-luteal') { fillPercent = 50;
-            } else if (phaseClassKey === 'late-luteal') { fillPercent = 25; }
-            
-            fillPercent = Math.max(5, Math.min(65, fillPercent)); 
-            
-            fillElement.style.height = `${fillPercent}%`;
-            fillElement.style.backgroundColor = actualColor;
-            bulbElement.style.backgroundColor = actualColor;
-        }
+  <!-- ============ OWNER: ADVANCED SHARING ============ -->
+  <div class="screen" id="s-advanced">
+    <div class="topbar">
+      <button class="back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Settings</span>
+      </button>
+    </div>
+    <h2>What each relationship grants</h2>
+    <p class="small" style="margin-bottom:18px">These are the defaults every new invite starts from. Changing one here does not change links you have already sent.</p>
+    <div id="adv-list"></div>
+    <button class="linkbtn" onclick="resetRelConf()">Put everything back to the defaults</button>
+    <div class="spacer"></div>
+  </div>
 
-        const staticRecommendations = {
-            menstruation: {
-                scientific: "Estrogen and progesterone are at their lowest. This can lead to fatigue and decreased energy. Physiological support and reduced demands are beneficial.",
-                easygoing: "She might be feeling tired or need some extra comfort. Offer a cozy blanket, a warm drink, or just some quiet time together. A little TLC goes a long way.",
-            },
-            follicular: {
-                scientific: "Rising estrogen levels typically correlate with increased energy and improved mood. Cognitive functions may also be enhanced during this phase.",
-                easygoing: "Energy's on the upswing! Good time to suggest fun activities or tackle that project you've been putting off together. She's likely feeling more positive.",
-            },
-            'late-follicular': {
-                scientific: "Estrogen continues to rise towards its peak, often associated with high energy, confidence, and sociability.",
-                easygoing: "Confidence and energy are likely peaking. It's a great time for social events, adventurous dates, or tackling big plans."
-            },
-            ovulation: {
-                scientific: "Peak estrogen and a surge in luteinizing hormone mark ovulation. Libido and sociability may be at their highest. Testosterone also sees a slight increase.",
-                easygoing: "This is often when she's feeling her best – energetic, confident, and social. Perfect time for a date night or connecting with friends. Enjoy the great vibe!",
-            },
-            'early-luteal': {
-                scientific: "Progesterone begins to rise, which can have a calming, steadying effect post-ovulation. Estrogen starts to decline.",
-                easygoing: "Energy might be settling into a stable, pleasant rhythm. A good time for relaxed, quality connection and conversations.",
-            },
-            'mid-luteal': {
-                scientific: "Progesterone peaks. For some, this brings a sense of calm. For others, this hormonal shift can trigger early PMS symptoms like bloating or moodiness.",
-                easygoing: "This can be a mixed bag. Be attentive. It could be a calm day or the start of feeling more sensitive. Check in and see what kind of support she needs.",
-            },
-            'late-luteal': {
-                scientific: "Sharp declines in both estrogen and progesterone can lead to premenstrual symptoms, including mood swings, irritability, and fatigue.",
-                easygoing: "This can be a sensitive time. Be extra patient and understanding. Small gestures of kindness mean a lot. Offer support and listen if she needs to vent. Respect the hormones. Send chocolate. Text, don’t call."
-            },
-            default: {
-                scientific: "Individual hormonal profiles and responses vary. Consistent tracking and open communication provide the most reliable insights.",
-                easygoing: "Open communication is always key. Ask how she's feeling and how you can be supportive.",
-            }
-        };
+  <!-- ============ OWNER: CREATE INVITE ============ -->
+  <div class="screen" id="s-invite">
+    <div class="topbar">
+      <button class="back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>People</span>
+      </button>
+    </div>
+    <h2 id="inv-title">Invite someone</h2>
+    <p class="small" style="margin-bottom:20px">Two things, then you're done.</p>
 
-        function getRecommendation(phaseClassKey, tone) {
-            
-            const aiGeneratedResponses = {
-                dude_mode: {
-                    menstruation: ["Red flag week. She's basically a bear with a sore head. Keep chocolate supplies high, complaints low, and maybe offer to do the dishes without being asked. Survival mode: ON."],
-                    follicular: ["The storm has passed, sun's peeking out. She's probably in a decent mood. Don't mess it up. Maybe even suggest doing something *she* likes for a change."],
-                    'late-follicular': ["Energy is ramping up for the main event. Good time to make plans for the weekend. Just be agreeable."],
-                    ovulation: ["Alright, Casanova, this is your green light. She's biologically programmed to be more receptive. Send that flirty text. You know the drill... or you should by now. Go time!"],
-                    'early-luteal': ["Coast is relatively clear. Don't rock the boat. She's not peak-flirty, but probably not plotting your demise either. Maintain status quo, soldier."],
-                    'mid-luteal': ["The tides are turning, my friend. Proceed with caution. Any sudden moves could be met with unexpected turbulence."],
-                    'late-luteal': ["Danger Zone! PMS approaching. Think of it like navigating a minefield in clown shoes. Avoid sudden movements, controversial topics, and for the love of all that's holy, don't ask 'Are you on your period?'. Just... be less annoying."],
-                    default: ["When in doubt, assume nothing and maybe bring snacks. Can't go too wrong with snacks."]
-                },
-                dateIdeas: {
-                    menstruation: ["How about a cozy movie night in with all her favorite snacks and a warm blanket?", "A quiet, relaxing evening at home with takeout from her favorite restaurant sounds perfect.", "Let's build a pillow fort and binge-watch a new series together."],
-                    follicular: ["Let's try that new restaurant or food truck we've been talking about.", "A scenic hike or a long walk somewhere beautiful would be great for this energy level.", "How about we tackle a fun project together, like painting that bookshelf?"],
-                    'late-follicular': ["Let's go out dancing or to a place with live music and lots of energy.", "A spontaneous trip to a nearby town for the day could be a fun adventure.", "How about we host a small get-together with our closest friends this weekend?"],
-                    ovulation: ["A fancy dinner date at that place you love, just the two of us.", "Let's hit up a fun social event, like an art opening or a street festival.", "A romantic evening walk followed by drinks at a rooftop bar would be amazing."],
-                    'early-luteal': ["How about a relaxed picnic in the park with a good book and some wine?", "A chill night of cooking a nice meal together sounds perfect.", "Let's visit a quiet museum or art gallery we haven't been to yet."],
-                    'mid-luteal': ["A relaxing at-home spa night with face masks and a chill playlist is a great bet.", "Watch a comforting, nostalgic movie from her childhood.", "Let's just order a pizza and enjoy a quiet, easy evening together."],
-                    'late-luteal': ["Let's have a super-chill movie marathon with all the best comfort food.", "How about I take care of everything tonight so you can just relax?", "A quiet evening with a good book and a cup of tea sounds like the perfect plan."],
-                    default: ["How about we just order some food and watch a movie?"]
-                }
-            };
-            
-            if (tone === 'dude_mode') {
-                const dudeRecs = aiGeneratedResponses.dude_mode[phaseClassKey] || [aiGeneratedResponses.dude_mode.default];
-                recommendationTextDiv.textContent = dudeRecs[Math.floor(Math.random() * dudeRecs.length)];
-            } else {
-                recommendationTextDiv.textContent = staticRecommendations[phaseClassKey]?.[tone] || staticRecommendations.default.easygoing;
-            }
-        }
+    <div class="field">
+      <label for="i-name">Their name</label>
+      <input type="text" id="i-name" placeholder="Sofia" autocomplete="off" oninput="renderPreview()">
+    </div>
 
-        function updateOutlookDateDisplay() { 
-            const daysFromToday = parseInt(outlookDateSlider.value);
-            const targetDate = addDays(new Date(), daysFromToday);
-            outlookDateDisplay.textContent = daysFromToday === 0 ? `Today (${formatDate(targetDate)})` : formatDate(targetDate);
-        }
-        
-        function updateSetupAvatarPreview() {
-            const tempAvatarConfig = {
-                faceShape: faceShapeSelect.value, skinTone: skinToneInput.value,
-                eyeColor: eyeColorInput.value, eyeShape: eyeShapeSelect.value,
-                lipShape: lipShapeSelect.value
-            };
-            const neutralMood = { 
-                eyeType: 'normal', mouthType: 'neutral', eyebrowType: 'normal', 
-                lipColor: "#D87093", expressionLineColor: "#4B5563" 
-            };
-            avatarPreviewSetupDiv.innerHTML = getFaceSVG(tempAvatarConfig, neutralMood);
-        }
+    <div class="field">
+      <label>Who are they to you?</label>
+      <div class="chips" id="i-rel"></div>
+      <p class="tiny" style="margin-top:9px" id="rel-blurb"></p>
+    </div>
 
-        function findAllPhaseDateOffsetsInRange(targetPhaseKey, rangeStartOffset, rangeEndOffset) {
-            if (!currentLmpDate) return [];
-            const offsets = [];
-            let today = new Date();
-            today.setHours(0,0,0,0); 
+    <h3>Exactly what they'll see</h3>
+    <div id="inv-preview"></div>
 
-            for (let i = rangeStartOffset; i <= rangeEndOffset; i++) {
-                const futureDate = addDays(today, i);
-                const futureDateUTC = new Date(Date.UTC(futureDate.getFullYear(), futureDate.getMonth(), futureDate.getDate()));
-                const lmpDateUTC = new Date(Date.UTC(currentLmpDate.getFullYear(), currentLmpDate.getMonth(), currentLmpDate.getDate()));
+    <div class="spacer"></div>
+    <button class="btn accent" onclick="createLink()">Create the link</button>
+    <button class="linkbtn" onclick="tab('people'); go('s-home')">Cancel</button>
+  </div>
 
-                if (futureDateUTC < lmpDateUTC) continue;
+  <!-- ============ OWNER: LINK READY ============ -->
+  <div class="screen" id="s-link">
+    <div class="topbar">
+      <button class="back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Back</span>
+      </button>
+    </div>
+    <h2 id="link-title">Ready to send</h2>
+    <div class="notice">
+      <strong>Anyone holding this link can open it.</strong> Send it directly to the person you mean, in a message only they can read. It stops working after three of your cycles, and you can revoke it any time.
+    </div>
 
-                const diffTime = futureDateUTC.getTime() - lmpDateUTC.getTime();
-                const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-                const cycleLength = 28;
-                let cycleDay = diffDays % cycleLength;
-                if (cycleDay === 0) cycleDay = cycleLength;
+    <!-- Shown only when the app cannot work out an address worth sending. -->
+    <div id="base-warn" style="display:none">
+      <div class="notice" style="background:color-mix(in srgb, var(--card) 80%, #AE2F4E)">
+        <strong>This link won't open for anyone else yet.</strong> Hermometer is running somewhere that gives it a private, one-off address, so the part before the <code>#</code> is meaningless outside this window. Put in the address where Hermometer is really hosted and every link, including ones you already made, is corrected.
+      </div>
+      <div class="field">
+        <label for="f-base">Where Hermometer lives</label>
+        <input type="text" id="f-base" placeholder="https://example.com/hermometer/" autocomplete="off" spellcheck="false">
+        <button class="btn ghost sm" style="margin-top:9px" onclick="saveBase()">Use this address</button>
+      </div>
+    </div>
 
-                let phaseKeyForDay = 'default';
-                if (cycleDay >= 1 && cycleDay <= 4) phaseKeyForDay = 'menstruation';
-                else if (cycleDay >= 5 && cycleDay <= 9) phaseKeyForDay = 'follicular';
-                else if (cycleDay >= 10 && cycleDay <= 12) phaseKeyForDay = 'late-follicular';
-                else if (cycleDay >= 13 && cycleDay <= 15) phaseKeyForDay = 'ovulation'; 
-                else if (cycleDay >= 16 && cycleDay <= 19) phaseKeyForDay = 'early-luteal';
-                else if (cycleDay >= 20 && cycleDay <= 23) phaseKeyForDay = 'mid-luteal';
-                else if (cycleDay >= 24 && cycleDay <= 28) phaseKeyForDay = 'late-luteal'; 
+    <h3>The link</h3>
+    <div class="linkbox" id="link-out" onclick="selectLink()"></div>
+    <button class="btn accent" id="btn-share" style="margin-top:14px" onclick="shareLink()">Send it</button>
+    <button class="btn ghost sm" style="margin-top:9px" onclick="copyLink()">Copy link instead</button>
+    <button class="btn ghost sm" style="margin-top:9px" onclick="openAsGuest()">Preview it as they'll see it</button>
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="tab('people'); go('s-home')">Done</button>
+  </div>
 
-                if (phaseKeyForDay === targetPhaseKey) {
-                    offsets.push(i); 
-                }
-            }
-            return offsets;
-        }
+  <!-- ============ OWNER: RESET CONFIRM ============ -->
+  <div class="screen" id="s-reset">
+    <div class="spacer"></div>
+    <h2>Delete everything?</h2>
+    <p>Your dates, your settings, and every invite you've made will be removed from this phone. Links you've already sent will stop working.</p>
+    <p class="small">This cannot be undone.</p>
+    <div class="spacer"></div>
+    <button class="btn accent" onclick="doReset()">Yes, delete it all</button>
+    <button class="btn ghost" style="margin-top:9px" onclick="go('s-home')">Keep my data</button>
+  </div>
 
-        function displaySliderHighlights(offsets, color, highlightGroupId) {
-            clearSliderHighlights(highlightGroupId); 
-            const sliderMax = parseInt(outlookDateSlider.max);
-            const sliderMin = parseInt(outlookDateSlider.min);
-            const sliderWidth = outlookDateSlider.offsetWidth; 
-            const PADDING = 10; 
+  <!-- ============ GUEST: INTRO ============ -->
+  <div class="screen" id="s-gintro">
+    <div class="brand">
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M14 3.4 A10.6 10.6 0 0 1 22.9 8.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M23.8 9.9 A10.6 10.6 0 0 1 23.5 19.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M22.4 20.8 A10.6 10.6 0 0 1 14.7 24.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M13.1 24.5 A10.6 10.6 0 0 1 5.7 20.4" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M4.6 19 A10.6 10.6 0 0 1 4.3 9.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M5.3 8.1 A10.6 10.6 0 0 1 12.6 3.5" stroke="#AE2F4E" stroke-width="4" opacity="1"/></g></svg>
+      <span>Hermometer</span>
+    </div>
+    <div class="spacer"></div>
+    <h1 id="g-hello">Maria let you in.</h1>
+    <p style="margin-top:14px">This shows you roughly where <span class="g-name">Maria</span> is in her cycle, and what tends to help. She chose how much you see and what it sounds like. She can close it whenever she likes.</p>
+    <p>It's an estimate, not a report card, and it isn't a reason to explain her feelings back to her. It's just a heads-up so you can show up well.</p>
+    <div class="spacer"></div>
+    <button class="btn" onclick="go('s-guest')">Open</button>
+    <p class="tiny" style="text-align:center; margin-top:14px">Nothing you do here is sent anywhere, and <span class="g-name">Maria</span> isn't told when you look.</p>
+  </div>
 
-            offsets.forEach(offset => {
-                if (offset >= sliderMin && offset <= sliderMax) {
-                    const marker = document.createElement('div');
-                    marker.classList.add('highlight-marker');
-                    marker.dataset.highlightGroup = highlightGroupId; 
-                    marker.style.backgroundColor = color;
-                    
-                    const percentPosition = ((offset - sliderMin) / (sliderMax - sliderMin)) * 100;
-                    const effectiveTrackWidth = sliderWidth - (2 * PADDING);
-                    const leftPosition = PADDING + (percentPosition / 100) * effectiveTrackWidth;
-                    
-                    marker.style.left = `${leftPosition - 2}px`; 
-                    marker.style.width = '4px'; 
-                    
-                    sliderHighlightTrack.appendChild(marker);
-                }
-            });
-        }
+  <!-- ============ GUEST: CARD ============ -->
+  <div class="screen" id="s-guest">
+    <div class="brand" style="margin-bottom:18px">
+      <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><g stroke-linecap="round" fill="none"><path d="M14 3.4 A10.6 10.6 0 0 1 22.9 8.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M23.8 9.9 A10.6 10.6 0 0 1 23.5 19.3" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M22.4 20.8 A10.6 10.6 0 0 1 14.7 24.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M13.1 24.5 A10.6 10.6 0 0 1 5.7 20.4" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M4.6 19 A10.6 10.6 0 0 1 4.3 9.6" stroke="currentColor" stroke-width="2.4" opacity=".22"/><path d="M5.3 8.1 A10.6 10.6 0 0 1 12.6 3.5" stroke="#AE2F4E" stroke-width="4" opacity="1"/></g></svg>
+      <span id="g-title">Maria</span>
+    </div>
+    <div id="guest-body"></div>
+    <div class="spacer"></div>
+    <div id="guest-foot"></div>
+  </div>
 
-        function clearSliderHighlights(highlightGroupId = null) {
-            const markers = sliderHighlightTrack.querySelectorAll('.highlight-marker');
-            markers.forEach(marker => {
-                if (!highlightGroupId || marker.dataset.highlightGroup === highlightGroupId) {
-                    marker.remove();
-                }
-            });
-        }
-        
-        function updateSuggestionCheckboxesVisibility() {
-            if (currentSuggestionTone === 'dude_mode') { 
-                suggestionCheckboxesContainer.classList.remove('hidden');
-            } else {
-                suggestionCheckboxesContainer.classList.add('hidden');
-                if (dinnerDateCheckbox.checked) {
-                    dinnerDateCheckbox.checked = false;
-                    clearSliderHighlights('dinnerDate');
-                }
-                if (bizTripCheckbox.checked) { 
-                    bizTripCheckbox.checked = false;
-                    clearSliderHighlights('bizTrip');
-                }
-                if(lazySundaysCheckbox.checked) {
-                    lazySundaysCheckbox.checked = false;
-                    clearSliderHighlights('lazySundays');
-                }
-            }
-        }
+  <div class="toast" id="toast"></div>
+</div>
 
+<script src="content.js"></script>
+<script>
+/* ==================== storage ==================== */
+const KEY = 'hermometer_v2';
+let S = null;
+let draft = { tone:'plain', detail:1, horizon:5, editId:null };
 
-        function updateOutlook() {
-            if (!currentLmpDate) {
-                const initialMood = { eyeType:'normal', mouthType:'neutral', eyebrowType:'normal', lipColor: "#D87093", expressionLineColor: "#4B5563"};
-                outputSection.className = 'card text-center p-3';
-                smallThermometerDisplay.innerHTML = `<div class="small-thermometer-icon"><div class="small-thermometer-fill default-fill" style="height: 10%;"></div><div class="small-thermometer-bulb default-fill"></div></div>`;
-                avatarDisplay.innerHTML = getFaceSVG(currentAvatarConfig, initialMood);
-                phaseIconDisplay.innerHTML = cyclePhaseIcons.default;
-                moodTextDisplay.innerHTML = `<p class="text-slate-500 text-lg mt-2">Complete setup first.</p>`;
-                userInfoHeaderDiv.innerHTML = `<p>Welcome to Hermometer!</p>`;
-                recommendationTextDiv.textContent = "Complete setup to see tips.";
-                updateGraphIndicator(1); 
-                updateSmallThermometerVisual('default', 1);
-                updateSuggestionCheckboxesVisibility(); 
-                return;
-            }
+function load(){ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; } return S; }
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
 
-            const outlookDaysOffset = parseInt(outlookDateSlider.value);
-            updateOutlookDateDisplay(); 
+/* ==================== cycle engine ==================== */
+function d0(x){ const d = (x instanceof Date) ? new Date(x) : new Date(x+'T00:00:00'); d.setHours(0,0,0,0); return d; }
+function iso(d){ const x=d0(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function addDays(d,n){ const x=d0(d); x.setDate(x.getDate()+n); return x; }
+function daysBetween(a,b){ return Math.round((d0(b)-d0(a))/86400000); }
+function fmt(d){ return d0(d).toLocaleDateString('en-GB',{day:'numeric',month:'long'}); }
 
-            const baseOutlookDate = addDays(new Date(), outlookDaysOffset);
-            const baseOutlookDateUTC = new Date(Date.UTC(baseOutlookDate.getFullYear(), baseOutlookDate.getMonth(), baseOutlookDate.getDate()));
-            const finalDateToCalc = baseOutlookDateUTC; 
-            const lmpDateUTC = new Date(Date.UTC(currentLmpDate.getFullYear(), currentLmpDate.getMonth(), currentLmpDate.getDate()));
+function cycleStats(starts){
+  const ds = [...new Set(starts)].map(d0).sort((a,b)=>b-a);
+  const lengths = [];
+  for(let i=0;i<ds.length-1;i++){
+    const n = daysBetween(ds[i+1], ds[i]);
+    if(n>=15 && n<=60) lengths.push(n);
+  }
+  const use = lengths.slice(0,6);
+  let avg = 28;
+  if(use.length>=3) avg = Math.round(use.reduce((a,b)=>a+b,0)/use.length);
+  else if(use.length>0) avg = Math.round((use.reduce((a,b)=>a+b,0)+28*(3-use.length))/3);
+  avg = Math.min(40, Math.max(21, avg));
+  return { last: ds[0]||null, avg, samples: use.length, lengths: use };
+}
 
-            if (finalDateToCalc < lmpDateUTC) {
-                const errorMood = { eyeType: 'sensitive', mouthType: 'sad', eyebrowType: 'furrowed', lipColor: "#D87093", expressionLineColor: currentAvatarConfig.eyeColor };
-                outputSection.className = 'card text-center p-3 default-bg';
-                smallThermometerDisplay.innerHTML = `<div class="small-thermometer-icon"><div class="small-thermometer-fill default-fill" style="height: 10%;"></div><div class="small-thermometer-bulb default-fill"></div></div>`;
-                avatarDisplay.innerHTML = getFaceSVG(currentAvatarConfig, errorMood);
-                phaseIconDisplay.innerHTML = cyclePhaseIcons.default;
-                moodTextDisplay.innerHTML = `<p class="text-slate-500 text-lg mt-2">Outlook date cannot be before LMP.</p>`;
-                userInfoHeaderDiv.innerHTML = `<p class="user-name">Outlook for ${currentPartnerName}</p><p>Invalid Date Selection</p>`;
-                recommendationTextDiv.textContent = "Please select a date on or after the LMP.";
-                updateGraphIndicator(1);
-                updateSmallThermometerVisual('default', 1);
-                updateSuggestionCheckboxesVisibility();
-                return;
-            }
+function phaseForDay(day, cycleLen){
+  const ov = Math.max(10, cycleLen - 14);
+  if(day <= 4) return 'menstruation';
+  if(day <= ov-4) return 'follicular';
+  if(day <= ov-2) return 'late-follicular';
+  if(day <= ov+1) return 'ovulation';
+  if(day <= ov+5) return 'early-luteal';
+  if(day <= ov+9) return 'mid-luteal';
+  return 'late-luteal';
+}
 
-            const diffTime = finalDateToCalc.getTime() - lmpDateUTC.getTime();
-            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-            const cycleLength = 28;
-            let currentCycleDay = diffDays % cycleLength;
-            if (currentCycleDay === 0) currentCycleDay = cycleLength;
+/* A reading is only as good as how recently she logged. Past 1.5 cycles we stop guessing. */
+function reading(lastStart, avg, when){
+  if(!lastStart) return null;
+  const since = daysBetween(lastStart, when || new Date());
+  if(since < 0) return null;
+  const stale = since > Math.round(avg*1.5);
+  const day = (since % avg) + 1;
+  return { day, since, stale, phase: phaseForDay(day, avg), avg };
+}
 
-            userInfoHeaderDiv.innerHTML = `<p><span class="user-name">Outlook for ${currentPartnerName}</span></p><p>Cycle Day: ${currentCycleDay} (on ${formatDate(finalDateToCalc)})</p>`;
+function nextChange(lastStart, avg, from){
+  const base = reading(lastStart, avg, from);
+  if(!base) return null;
+  for(let i=1;i<=21;i++){
+    const r = reading(lastStart, avg, addDays(from||new Date(), i));
+    if(r.phase !== base.phase) return { inDays:i, phase:r.phase };
+  }
+  return null;
+}
 
-            let phaseName = "Unknown", moodDescriptor = "Neutral", 
-                moodExpressions = { eyeType: "normal", mouthType: "neutral", eyebrowType: "normal", lipColor: "#D87093", expressionLineColor: "#4B5563" }, 
-                phaseClass = "default", phaseClassKey = 'default';
+/* Deterministic per day, so a line holds all day and rotates tomorrow. */
+function variant(seed, n){
+  let h = 2166136261;
+  for(const c of seed){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return Math.abs(h) % n;
+}
+/* Intimate material never leaves the partner bucket, whatever tone is set. */
+function lineFor(phase, tone, when, rel){
+  const set = LINES[phase][tone].filter(e => rel === 'partner' || !isPartnerOnly(e));
+  return lineText(set[variant(iso(when||new Date())+phase+tone, set.length)]);
+}
+function suggFor(phase, when, rel){
+  const byRel = SUGGESTIONS[phase];
+  const set = byRel[rel] || byRel.other;
+  return set[variant(iso(when||new Date())+phase+'s', set.length)];
+}
 
-            const defaultExpressionColor = currentAvatarConfig.eyeColor ? currentAvatarConfig.eyeColor : "#4B5563"; 
-            const defaultLipColor = "#E58C93"; 
+/* ==================== where a link points ==================== */
+/* A share link is only worth making if the address survives being sent to someone
+   else. Embedded previews serve this app from a per-render sandbox origin with a
+   one-time token in the path, so an address built from `location` there is dead on
+   arrival. Rather than hand her a broken link and say nothing, the app works out
+   whether its own address is shareable and asks for a real one when it is not. */
+function embedded(){
+  try{ return window.top !== window.self; }catch(e){ return true; }
+}
+function autoBase(){ return location.origin + location.pathname; }
+function shareBase(){
+  const b = S && S.base ? S.base.trim() : '';
+  return b ? b.replace(/[#?].*$/, '') : autoBase();
+}
+function baseIsShareable(){ return !!(S && S.base && S.base.trim()) || !embedded(); }
+function linkFor(inv){
+  /* Invites store the fragment, not a finished address, so correcting the base
+     repairs every link she has already made instead of only the next one. */
+  const frag = inv.frag || (inv.url || '').split('#i=')[1] || '';
+  return shareBase() + '#i=' + frag;
+}
+function saveBase(){
+  const v = document.getElementById('f-base').value.trim();
+  if(v && !/^https?:\/\//i.test(v)){ toast('Start with https://'); return; }
+  S.base = v; save();
+  showLink(S.invites.find(i => i.id === shownInvite) || null);
+  toast(v ? 'Addresses updated' : 'Back to this page');
+}
 
-            if (currentCycleDay >= 1 && currentCycleDay <= 4) {
-                phaseName = "Menstruation"; moodDescriptor = "Rest & Recharge"; 
-                moodExpressions = { eyeType: "sleepy", mouthType: "neutral", eyebrowType: "normal", lipColor: defaultLipColor, expressionLineColor: defaultExpressionColor }; 
-                phaseClass = "menstruation"; phaseClassKey = 'menstruation';
-            } else if (currentCycleDay >= 5 && currentCycleDay <= 9) {
-                phaseName = "Follicular Phase"; moodDescriptor = "Energy Building"; 
-                moodExpressions = { eyeType: "normal", mouthType: "smile", eyebrowType: "normal", lipColor: defaultLipColor, expressionLineColor: defaultExpressionColor };
-                phaseClass = "follicular"; phaseClassKey = 'follicular';
-            } else if (currentCycleDay >= 10 && currentCycleDay <= 12) {
-                phaseName = "Late Follicular"; moodDescriptor = "Approaching Peak";
-                moodExpressions = { eyeType: "normal", mouthType: "smile", eyebrowType: "raised", lipColor: "#F06292", expressionLineColor: defaultExpressionColor };
-                phaseClass = "late-follicular"; phaseClassKey = 'late-follicular';
-            } else if (currentCycleDay >= 13 && currentCycleDay <= 15) {
-                phaseName = "Ovulation Window"; moodDescriptor = "Peak Energy & Flirty"; 
-                moodExpressions = { eyeType: "sparkle", mouthType: "flirty", eyebrowType: "raised", lipColor: "#F06292", expressionLineColor: defaultExpressionColor }; 
-                phaseClass = "ovulation"; phaseClassKey = 'ovulation';
-            } else if (currentCycleDay >= 16 && currentCycleDay <= 19) {
-                phaseName = "Early Luteal Phase"; moodDescriptor = "Post-Peak Calm"; 
-                moodExpressions = { eyeType: "normal", mouthType: "neutral", eyebrowType: "normal", lipColor: defaultLipColor, expressionLineColor: defaultExpressionColor };
-                phaseClass = "early-luteal"; phaseClassKey = 'early-luteal';
-            } else if (currentCycleDay >= 20 && currentCycleDay <= 23) {
-                phaseName = "Mid-Luteal Phase"; moodDescriptor = "Winding Down";
-                moodExpressions = { eyeType: "normal", mouthType: "neutral", eyebrowType: "normal", lipColor: "#D37584", expressionLineColor: defaultExpressionColor };
-                phaseClass = "mid-luteal"; phaseClassKey = 'mid-luteal';
-            } else if (currentCycleDay >= 24 && currentCycleDay <= 28) {
-                phaseName = "Late Luteal (PMS)"; moodDescriptor = "Potential Sensitivity"; 
-                moodExpressions = { eyeType: "sensitive", mouthType: "sad", eyebrowType: "furrowed", lipColor: "#D37584", expressionLineColor: defaultExpressionColor }; 
-                phaseClass = "late-luteal"; phaseClassKey = 'late-luteal';
-            }
-            
-            outputSection.className = `card text-center p-3 ${phaseClass}-bg`;
-            smallThermometerDisplay.innerHTML = `<div class="small-thermometer-icon"><div class="small-thermometer-fill"></div><div class="small-thermometer-bulb"></div></div>`; 
-            avatarDisplay.innerHTML = getFaceSVG(currentAvatarConfig, moodExpressions);
-            phaseIconDisplay.innerHTML = cyclePhaseIcons[phaseClassKey] || cyclePhaseIcons.default;
-            phaseIconDisplay.firstElementChild?.setAttribute('class', `${phaseClass}-text`); 
-            moodTextDisplay.innerHTML = `<h2 class="text-xl font-semibold ${phaseClass}-text mb-0.5">${moodDescriptor}</h2><p class="text-sm ${phaseClass}-text opacity-80">${phaseName}</p>`;
-            
-            getRecommendation(phaseClassKey, currentSuggestionTone);
-            updateGraphIndicator(currentCycleDay);
-            updateSmallThermometerVisual(phaseClassKey, currentCycleDay);
-            updateSuggestionCheckboxesVisibility();
-        }
+/* ==================== share link ==================== */
+const b64u = a => btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u = s => new Uint8Array(atob(s.replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>c.charCodeAt(0)));
 
-        function generateDateIdea() {
-            if (!currentLmpDate) return;
-            const outlookDaysOffset = parseInt(outlookDateSlider.value);
-            const baseOutlookDate = addDays(new Date(), outlookDaysOffset);
-            const baseOutlookDateUTC = new Date(Date.UTC(baseOutlookDate.getFullYear(), baseOutlookDate.getMonth(), baseOutlookDate.getDate()));
-            const lmpDateUTC = new Date(Date.UTC(currentLmpDate.getFullYear(), currentLmpDate.getMonth(), currentLmpDate.getDate()));
-            const diffTime = baseOutlookDateUTC.getTime() - lmpDateUTC.getTime();
-            const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-            const cycleLength = 28;
-            let currentCycleDay = diffDays % cycleLength;
-            if (currentCycleDay === 0) currentCycleDay = cycleLength;
+async function pack(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if(window.crypto && window.crypto.subtle){
+    const key = await crypto.subtle.generateKey({name:'AES-GCM',length:256}, true, ['encrypt','decrypt']);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, bytes));
+    const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+    return 'e2.'+b64u(iv)+'.'+b64u(raw)+'.'+b64u(ct);
+  }
+  return 'p2.'+b64u(bytes);           // insecure context fallback, prototype only
+}
+async function unpack(str){
+  try{
+    if(str.startsWith('p2.')) return JSON.parse(new TextDecoder().decode(ub64u(str.slice(3))));
+    if(str.startsWith('e2.')){
+      const [,ivs,keys,cts] = str.split('.');
+      const key = await crypto.subtle.importKey('raw', ub64u(keys), 'AES-GCM', false, ['decrypt']);
+      const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:ub64u(ivs)}, key, ub64u(cts));
+      return JSON.parse(new TextDecoder().decode(pt));
+    }
+  }catch(e){ console.warn('unpack failed', e); }
+  return null;
+}
 
-            let phaseKey = 'default';
-            if (currentCycleDay >= 1 && currentCycleDay <= 4) { phaseKey = "menstruation"; }
-            else if (currentCycleDay >= 5 && currentCycleDay <= 9) { phaseKey = "follicular"; }
-            else if (currentCycleDay >= 10 && currentCycleDay <= 12) { phaseKey = "late-follicular"; }
-            else if (currentCycleDay >= 13 && currentCycleDay <= 15) { phaseKey = "ovulation"; }
-            else if (currentCycleDay >= 16 && currentCycleDay <= 19) { phaseKey = "early-luteal"; }
-            else if (currentCycleDay >= 20 && currentCycleDay <= 23) { phaseKey = "mid-luteal"; }
-            else if (currentCycleDay >= 24 && currentCycleDay <= 28) { phaseKey = "late-luteal"; }
+/* ==================== ui plumbing ==================== */
+/* Screens are history entries, so the Android back button and the iOS back swipe
+   move up the app instead of closing it. Tabs deliberately do not push: they are a
+   segmented control, and back out of "People" should leave, not shuffle sideways. */
+function paint(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.scrollTop = 0;
+}
+function go(id, replace){
+  const cur = document.querySelector('.screen.active');
+  if(cur && cur.id === id) return;
+  paint(id);
+  const st = { screen:id };
+  if(replace) history.replaceState(st, ''); else history.pushState(st, '');
+}
+window.addEventListener('popstate', e => {
+  if(e.state && e.state.screen) paint(e.state.screen);
+});
+/* The visible back control and the hardware one have to do the same thing, or they
+   disagree the first time someone uses both. */
+function goBack(){ history.back(); }
 
-            const ideas = aiGeneratedResponses.dateIdeas[phaseKey];
-            const idea = ideas[Math.floor(Math.random() * ideas.length)];
+/* The disclaimer is reached from two places and used to assume it was only ever
+   the first. Read again from Settings, "Got it" dropped her into setup with empty
+   fields, one Save away from wiping her dates. */
+function openDisclaimer(from){
+  discFrom = from;
+  document.getElementById('disc-back').textContent = from === 'settings' ? 'Settings' : 'Back';
+  document.getElementById('disc-ok').textContent   = from === 'settings' ? 'Done' : 'Got it';
+  go('s-disclaimer');
+}
+function ackDisclaimer(){
+  if(discFrom === 'settings'){ tab('set'); go('s-home'); }
+  else go('s-setup');
+}
+let discFrom = 'welcome';
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('on'), 2200);
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function hex2rgba(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+/* Phase colours are picked in JS, so this has to read the same signal the CSS does:
+   an explicit theme choice first, the OS preference only as a fallback. */
+function isDark(){
+  const t = document.documentElement.dataset.theme;
+  if(t === 'dark')  return true;
+  if(t === 'light') return false;
+  return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+/* Repaint on either signal, or the ring and timeline keep the old palette. */
+function repaint(){
+  const cur = document.querySelector('.screen.active');
+  if(!cur) return;
+  if(cur.id === 's-home')   tab(curTab);
+  if(cur.id === 's-guest'  && GS) selGuest(0);
+  if(cur.id === 's-invite' && PS) renderPreview();
+  if(cur.id === 's-advanced')    renderAdvanced();
+}
+if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaint);
+new MutationObserver(repaint).observe(document.documentElement, { attributeFilter:['data-theme'] });
+/* Light and dark steps were validated separately against their own surface.
+   This is a selected dark palette, never an automatic flip of the light one. */
+function accent(phase){ const m = PHASE_META[phase]; return isDark() ? m.dark : m.accent; }
 
-            dateIdeaText.textContent = idea;
-            dateIdeaModal.classList.remove('hidden');
-        }
+/* Seven arcs, one per phase, current phase lit. Position within the phase is never
+   drawn, so the ring adds no disclosure beyond the phase name already shown. */
+function phaseRing(phase){
+  const R=42, C=52, GAP=5;
+  const step = 360/7, arc = step - GAP;
+  const pt = (a,r) => [C + r*Math.cos((a-90)*Math.PI/180), C + r*Math.sin((a-90)*Math.PI/180)];
+  return `<svg class="ring" viewBox="0 0 104 104" role="img" aria-label="${PHASE_META[phase].soft}">` +
+    PHASES.map((ph,i)=>{
+      const a0 = i*step + GAP/2, a1 = a0 + arc;
+      const [x0,y0] = pt(a0,R), [x1,y1] = pt(a1,R);
+      const on = ph === phase;
+      return `<path class="seg" d="M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"
+        stroke="${on ? accent(ph) : 'var(--charcoal)'}" stroke-width="${on ? 9 : 4.5}"
+        opacity="${on ? 1 : .13}" fill="none" stroke-linecap="round"/>`;
+    }).join('') + `</svg>`;
+}
 
-        startTrackingBtn.addEventListener('click', () => { 
-            const name = partnerNameInput.value.trim(); 
-            const lmpString = lmpDateSetupInput.value; 
-            
-            currentAvatarConfig = {faceShape: faceShapeSelect.value, skinTone: skinToneInput.value, eyeColor: eyeColorInput.value, eyeShape: eyeShapeSelect.value, lipShape: lipShapeSelect.value};
-            
-            if (!name || !lmpString) { alert("Please enter your partner's name and her LMP date."); return; }
-            const lmpParts = lmpString.split('-'); const lmp = new Date(Date.UTC(parseInt(lmpParts[0]), parseInt(lmpParts[1]) - 1, parseInt(lmpParts[2])));
-            if (isNaN(lmp.getTime())) { alert("Invalid LMP date format."); return; }
-            const todayUTC = new Date(Date.UTC(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()));
-            if (lmp > todayUTC) { alert("LMP date cannot be in the future."); return; }
-            currentPartnerName = name; currentLmpDate = lmp; 
-            
-            localStorage.setItem('hermometerPartnerName', currentPartnerName); 
-            localStorage.setItem('hermometerLmpDate', currentLmpDate.toISOString()); 
-            localStorage.setItem('hermometerAvatarConfig', JSON.stringify(currentAvatarConfig));
-            
-            mainSuggestionToneSelect.value = "easygoing"; 
-            localStorage.setItem('hermometerSuggestionTone', "easygoing");
+/* Health is the first-choice path in the spec and the one she will reach for on an
+   iPhone, so it is offered rather than hidden. What a web build cannot do is read
+   HealthKit, and saying that plainly beats leaving the option off and looking like
+   the product never considered it. */
+function pickSrc(el){
+  document.querySelectorAll('#f-src .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const health = el.dataset.v === 'health';
+  document.getElementById('health-note').style.display = health ? 'block' : 'none';
+  document.getElementById('src-note').textContent = health
+    ? 'Hermometer would read your period dates from Health and keep up as you log them there.'
+    : 'One date is enough to start. You can add older ones later and the estimate sharpens.';
+}
 
-            appIconDisplay.innerHTML = empathyWaveIconSVG; 
+function pickPred(el){
+  document.querySelectorAll('#f-pred .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('pred-note').textContent = el.dataset.v==='1'
+    ? 'Hermometer will estimate your phases and improve as you log more periods.'
+    : 'Hermometer will not guess. Guests will only see the notes you write yourself.';
+}
 
-            setupScreen.classList.add('hidden'); mainScreen.classList.remove('hidden');
-            drawHormoneGraphBase(); updateOutlook();
-        });
-        
-        resetSetupBtn.addEventListener('click', () => { 
-            mainScreen.classList.add('hidden'); setupScreen.classList.remove('hidden');
-            partnerNameInput.value = currentPartnerName; lmpDateSetupInput.value = currentLmpDate ? currentLmpDate.toISOString().split('T')[0] : ''; 
-            faceShapeSelect.value = currentAvatarConfig.faceShape; skinToneInput.value = currentAvatarConfig.skinTone; eyeColorInput.value = currentAvatarConfig.eyeColor; eyeShapeSelect.value = currentAvatarConfig.eyeShape; lipShapeSelect.value = currentAvatarConfig.lipShape;
-            
-            updateSetupAvatarPreview(); 
-        });
+/* ==================== owner: setup ==================== */
+function saveSetup(){
+  const name = document.getElementById('f-name').value.trim();
+  const lmp  = document.getElementById('f-lmp').value;
+  const pred = document.querySelector('#f-pred .chip.on').dataset.v === '1';
+  if(!name){ toast('Add a name first'); return; }
+  if(!lmp){ toast('Add your last period date'); return; }
+  if(d0(lmp) > d0(new Date())){ toast("That date is in the future"); return; }
+  const src = document.querySelector('#f-src .chip.on').dataset.v;
+  S = { name, starts:[lmp], predictable:pred, source:src, invites:[], notes:{}, relconf:{}, base:'' };
+  save(); tab('today'); go('s-home');
+}
 
-        outlookDateSlider.addEventListener('input', updateOutlook);
-        
-        dinnerDateCheckbox.addEventListener('change', function() {
-            if (this.checked) {
-                if(bizTripCheckbox.checked) { bizTripCheckbox.checked = false; clearSliderHighlights('bizTrip'); }
-                if(lazySundaysCheckbox.checked) { lazySundaysCheckbox.checked = false; clearSliderHighlights('lazySundays'); }
-                const offsets = findAllPhaseDateOffsetsInRange('ovulation', 0, parseInt(outlookDateSlider.max));
-                console.log('Dinner date (ovulation) offsets:', offsets); 
-                displaySliderHighlights(offsets, 'rgba(227, 124, 153, 0.7)', 'dinnerDate'); 
-            } else {
-                clearSliderHighlights('dinnerDate');
-            }
-        });
+/* ==================== owner: home ==================== */
+let curTab = 'today';
+function tab(which){
+  curTab = which;
+  ['today','people','set'].forEach(k=>{
+    document.getElementById('p-'+k).style.display = (k===which)?'block':'none';
+    document.getElementById('t-'+(k==='set'?'set':k)).classList.toggle('on', k===which);
+  });
+  if(which==='today') renderToday();
+  if(which==='people') renderPeople();
+  if(which==='set') renderSettings();
+}
 
-        bizTripCheckbox.addEventListener('change', function() {
-            if (this.checked) {
-                 if(dinnerDateCheckbox.checked) { dinnerDateCheckbox.checked = false; clearSliderHighlights('dinnerDate'); }
-                 if(lazySundaysCheckbox.checked) { lazySundaysCheckbox.checked = false; clearSliderHighlights('lazySundays'); }
-                const offsets = findAllPhaseDateOffsetsInRange('late-luteal', 0, parseInt(outlookDateSlider.max));
-                console.log('Biz trip (late-luteal) offsets:', offsets); 
-                displaySliderHighlights(offsets, 'rgba(217, 142, 97, 0.7)', 'bizTrip'); 
-            } else {
-                clearSliderHighlights('bizTrip');
-            }
-        });
+function renderToday(){
+  const st = cycleStats(S.starts);
+  const r  = reading(st.last, st.avg, new Date());
+  const body = document.getElementById('today-body');
+  const prev = document.getElementById('tone-preview');
 
-        lazySundaysCheckbox.addEventListener('change', function() {
-            if (this.checked) {
-                if(dinnerDateCheckbox.checked) { dinnerDateCheckbox.checked = false; clearSliderHighlights('dinnerDate'); }
-                if(bizTripCheckbox.checked) { bizTripCheckbox.checked = false; clearSliderHighlights('bizTrip'); }
-                const offsets = findAllPhaseDateOffsetsInRange('menstruation', 0, parseInt(outlookDateSlider.max));
-                console.log('Lazy Sunday (menstruation) offsets:', offsets);
-                displaySliderHighlights(offsets, 'rgba(106, 127, 219, 0.7)', 'lazySundays');
-            } else {
-                clearSliderHighlights('lazySundays');
-            }
-        });
+  if(!S.predictable){
+    body.innerHTML = `<div class="card"><h3>No estimate</h3>
+      <p style="margin:0">You told Hermometer your cycle isn't predictable, so it doesn't guess. Guests see only what you write.</p></div>`;
+    prev.innerHTML = `<div class="card"><label for="own-note">What you want them to know today</label>
+      <textarea id="own-note" oninput="saveNote()" placeholder="Write anything. They see this and nothing else.">${esc(S.notes.today||'')}</textarea></div>`;
+    return;
+  }
 
-        [faceShapeSelect, skinToneInput, eyeColorInput, eyeShapeSelect, lipShapeSelect].forEach(el => {
-            el.addEventListener('input', updateSetupAvatarPreview);
-            el.addEventListener('change', updateSetupAvatarPreview); 
-        });
-        
-        mainSuggestionToneSelect.addEventListener('change', () => { 
-            currentSuggestionTone = mainSuggestionToneSelect.value; 
-            localStorage.setItem('hermometerSuggestionTone', currentSuggestionTone); 
-            updateOutlook(); 
-        });
+  if(r && r.stale){
+    body.innerHTML = `<div class="card"><h3>Out of date</h3>
+      <p style="margin:0">It's been ${r.since} days since your last logged period, which is longer than Hermometer can predict from. Log your period below and everything comes back.</p></div>`;
+    prev.innerHTML = `<p class="small">Tone previews come back once the estimate is current.</p>`;
+    return;
+  }
 
-        getDateIdeaBtn.addEventListener('click', generateDateIdea);
-        closeDateIdeaModal.addEventListener('click', () => dateIdeaModal.classList.add('hidden'));
+  const m = PHASE_META[r.phase];
+  const nx = nextChange(st.last, st.avg, new Date());
+  body.innerHTML = `
+    <div class="phasecard" style="background:linear-gradient(168deg, ${hex2rgba(accent(r.phase),.17)}, ${hex2rgba(accent(r.phase),.06)}); color:${accent(r.phase)}">
+      ${phaseRing(r.phase)}
+      <div>
+        <div class="phaselabel" style="color:${accent(r.phase)}">${m.soft}</div>
+        <div class="phasesub">${m.clinical} &middot; day ${r.day} of ~${st.avg}</div>
+      </div>
+    </div>
+    <div class="card">
+      <p class="small" style="margin:0">
+        ${nx ? `Next shift in about ${nx.inDays} day${nx.inDays===1?'':'s'}, into ${PHASE_META[nx.phase].soft.toLowerCase()}.` : 'No shift expected in the next three weeks.'}
+        ${st.samples>=3 ? `Estimate based on your last ${st.samples} cycles.` : `Still using a 28-day default. Add ${3-st.samples} more past period${3-st.samples===1?'':'s'} in Settings to fix that.`}
+      </p>
+    </div>`;
 
-        if(resetAppBtn) {
-            resetAppBtn.addEventListener('click', () => {
-                confirmResetModal.classList.remove('hidden');
-            });
-        }
-        
-        cancelResetBtn.addEventListener('click', () => {
-            confirmResetModal.classList.add('hidden');
-        });
+  prev.innerHTML = Object.keys(TONES).map(t=>`
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px">
+        <h3 style="margin:0">${TONES[t].label}</h3>
+        <span class="badge">${S.invites.filter(i=>i.tone===t).length} ${S.invites.filter(i=>i.tone===t).length===1?'person':'people'}</span>
+      </div>
+      <p class="quote">${esc(lineFor(r.phase, t, new Date(), 'partner'))}</p>
+    </div>`).join('');
+}
 
-        confirmResetBtn.addEventListener('click', () => {
-            localStorage.clear(); 
-            location.reload();
-        });
+function saveNote(){ S.notes.today = document.getElementById('own-note').value; save(); }
 
+function logPeriod(){
+  const today = iso(new Date());
+  if(S.starts.includes(today)){ toast('Already logged today'); return; }
+  S.starts.unshift(today); save(); renderToday(); toast('Logged. Your links update automatically.');
+}
 
-        function initializeApp() { 
-            const hasWelcomed = localStorage.getItem('hermometer_has_welcomed');
+/* ==================== owner: people ==================== */
+function initials(n){ return n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function expired(inv){ return d0(new Date()) > d0(inv.expires); }
 
-            if (!hasWelcomed) {
-                welcomeScreen.classList.remove('hidden');
-                welcomeArtwork.innerHTML = welcomeArtworkSVG;
-                return; 
-            }
-            
-            loadMainApp();
-        }
+function renderPeople(){
+  const el = document.getElementById('people-list');
+  if(!S.invites.length){
+    el.innerHTML = `<div class="empty">Nobody yet.<br>The people you invite see where you are, in the voice you pick for them.</div>`;
+    return;
+  }
+  el.innerHTML = S.invites.map(inv=>{
+    const dead = expired(inv);
+    return `<div class="person">
+      <div class="avatar" style="background:${dead?'var(--muted)':accent(PHASES[variant(inv.id,7)])}">${esc(initials(inv.name))}</div>
+      <div class="meta">
+        <div class="nm">${esc(inv.name)}</div>
+        <div class="dt">${RELATIONSHIPS[inv.rel||'other'].label} &middot; ${TONES[inv.tone].label} &middot; ${
+          (inv.horizon===0) ? 'today only' : (inv.horizon===-1 ? 'full cycle' : (inv.horizon===undefined?5:inv.horizon)+' days ahead')}</div>
+        <div class="dt">${dead?'expired':'until '+fmt(inv.expires)}</div>
+      </div>
+      <span class="badge ${dead?'warn':''}">${dead?'closed':'open'}</span>
+      <div class="pactions">
+        ${dead?'':`<button class="linkbtn" onclick="openLink('${inv.id}')">link</button>`}
+        <button class="linkbtn danger" onclick="revoke('${inv.id}')">${dead?'remove':'revoke'}</button>
+      </div>
+    </div>`;
+  }).join('');
+}
 
-        function loadMainApp() {
-            welcomeScreen.classList.add('hidden'); 
+function revoke(id){
+  const inv = S.invites.find(i=>i.id===id);
+  S.invites = S.invites.filter(i=>i.id!==id); save(); renderPeople();
+  toast(expired(inv||{expires:iso(new Date())}) ? 'Removed' : 'Revoked. It stops updating for them.');
+}
 
-            const savedName = localStorage.getItem('hermometerPartnerName'); 
-            const savedLmpString = localStorage.getItem('hermometerLmpDate'); 
-            const savedTone = localStorage.getItem('hermometerSuggestionTone'); 
-            const savedAvatarConfigString = localStorage.getItem('hermometerAvatarConfig');
-            
-            currentSuggestionTone = savedTone || 'easygoing'; 
+/* ==================== owner: settings ==================== */
+function renderSettings(){
+  const st = cycleStats(S.starts);
+  document.getElementById('set-stats').innerHTML = `
+    <ul class="plainlist">
+      <li>Average cycle: <strong>${st.avg} days</strong>${st.samples<3?' (default, not yet measured)':''}</li>
+      <li>Measured from <strong>${st.samples}</strong> recorded cycle${st.samples===1?'':'s'}${st.lengths.length?' ('+st.lengths.join(', ')+' days)':''}</li>
+      <li>Last period logged: <strong>${st.last?fmt(st.last):'never'}</strong></li>
+    </ul>`;
 
-            if (savedName && savedLmpString) {
-                currentPartnerName = savedName; 
-                currentLmpDate = new Date(savedLmpString); 
-                if (savedAvatarConfigString) { currentAvatarConfig = JSON.parse(savedAvatarConfigString); }
-                partnerNameInput.value = currentPartnerName; 
-                lmpDateSetupInput.value = currentLmpDate.toISOString().split('T')[0]; 
-                mainSuggestionToneSelect.value = currentSuggestionTone; 
-                
-                faceShapeSelect.value = currentAvatarConfig.faceShape || 'oval'; skinToneInput.value = currentAvatarConfig.skinTone || '#F0C0A0'; eyeColorInput.value = currentAvatarConfig.eyeColor || '#5080C0'; eyeShapeSelect.value = currentAvatarConfig.eyeShape || 'almond'; lipShapeSelect.value = currentAvatarConfig.lipShape || 'natural';
-                
-                setupScreen.classList.add('hidden'); 
-                mainScreen.classList.remove('hidden');
-                drawHormoneGraphBase(); 
-            } else {
-                setupScreen.classList.remove('hidden'); 
-                mainScreen.classList.add('hidden');
-            }
-            if (!lmpDateSetupInput.value) { const twoWeeksAgo = addDays(new Date(), -14); lmpDateSetupInput.value = twoWeeksAgo.toISOString().split('T')[0]; }
-            
-            appIconDisplay.innerHTML = empathyWaveIconSVG; 
-            
-            updateSetupAvatarPreview(); 
-            updateOutlook(); 
-        }
-        
-        proceedToSetupBtn.addEventListener('click', () => {
-            localStorage.setItem('hermometer_has_welcomed', 'true');
-            loadMainApp();
-        });
+  document.getElementById('past-list').innerHTML = S.starts.slice().sort().reverse().map(s=>
+    `<div class="person" style="padding:8px 0">
+      <div class="meta"><div class="nm" style="font-weight:600">${fmt(s)}</div></div>
+      ${S.starts.length>1?`<button class="linkbtn" onclick="delPast('${s}')">remove</button>`:''}
+    </div>`).join('');
 
-        initializeApp();
-    </script>
+  document.getElementById('set-pred').innerHTML = `
+    <button class="chip ${S.predictable?'on':''}" onclick="setPred(true)">Fairly predictable</button>
+    <button class="chip ${S.predictable?'':'on'}" onclick="setPred(false)">Not really</button>`;
+}
+function setPred(v){ S.predictable = v; save(); renderSettings(); }
+function addPast(){
+  const v = document.getElementById('f-past').value;
+  if(!v){ toast('Pick a date'); return; }
+  if(S.starts.includes(v)){ toast('Already recorded'); return; }
+  if(d0(v) > d0(new Date())){ toast('That date is in the future'); return; }
+  S.starts.push(v); save(); document.getElementById('f-past').value=''; renderSettings();
+  toast('Added');
+}
+function delPast(s){ S.starts = S.starts.filter(x=>x!==s); save(); renderSettings(); }
+function askReset(){ go('s-reset'); }
+function doReset(){ localStorage.removeItem(KEY); location.hash=''; location.reload(); }
+
+/* ==================== owner: advanced sharing ==================== */
+/* The payload always carried detail and horizon and the guest always rendered
+   both; the invite screen just stopped asking. This page is where they come back,
+   as defaults per relationship rather than four controls on every invite. */
+const DETAIL = {
+  1:{ label:'Just the read', blurb:'Where you are and what helps. No dates, no cycle day, no numbers.' },
+  2:{ label:'Everything',    blurb:'The above, plus your cycle day and the hormone graph.' }
+};
+const HORIZONS = [
+  { v:0,  label:'Today only' },
+  { v:5,  label:'5 days' },
+  { v:14, label:'14 days' },
+  { v:-1, label:'Full cycle' }
+];
+
+/* Her overrides win; the shipped preset is the fallback, so a relationship she has
+   never touched keeps behaving the way the invite screen describes it. */
+function presetFor(rel){
+  const base = RELATIONSHIPS[rel].preset;
+  const over = (S && S.relconf && S.relconf[rel]) || null;
+  return over ? { ...base, ...over } : { ...base };
+}
+function horizonLabel(h){
+  const m = HORIZONS.find(x => x.v === h);
+  return m ? m.label : h + ' days';
+}
+function setRelConf(rel, key, val){
+  if(!S.relconf) S.relconf = {};
+  if(!S.relconf[rel]) S.relconf[rel] = {};
+  S.relconf[rel][key] = val;
+  save(); renderAdvanced();
+}
+function resetRelConf(){
+  S.relconf = {}; save(); renderAdvanced();
+  toast('Back to the defaults');
+}
+
+function renderAdvanced(){
+  document.getElementById('adv-list').innerHTML = Object.keys(RELATIONSHIPS).map(rel => {
+    const p = presetFor(rel);
+    const days = daysAhead(p.horizon, cycleStats(S.starts).avg);
+    const chip = (on, fn, label, cls) =>
+      `<button class="chip mini ${on?'on':''}" onclick="${fn}">${esc(label)}</button>`;
+    return `<div class="card">
+      <div class="relhead">
+        <h2>${RELATIONSHIPS[rel].label}</h2>
+        <span class="now">${TONES[p.tone].label}<br>${horizonLabel(p.horizon)}</span>
+      </div>
+
+      <div class="setrow">
+        <span class="rl">Voice</span>
+        <div class="chips">${Object.keys(TONES).map(t =>
+          chip(p.tone===t, `setRelConf('${rel}','tone','${t}')`, TONES[t].label)).join('')}</div>
+      </div>
+
+      <div class="setrow">
+        <span class="rl">How far ahead they can look</span>
+        <div class="chips">${HORIZONS.map(h =>
+          chip(p.horizon===h.v, `setRelConf('${rel}','horizon',${h.v})`, h.label)).join('')}</div>
+        ${days > 1 ? `<div class="warnnote">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>${days} days of colours lets them work out roughly when your period is due.</span></div>` : ''}
+      </div>
+
+      <div class="setrow">
+        <span class="rl">Detail</span>
+        <div class="chips">${[1,2].map(d =>
+          chip(p.detail===d, `setRelConf('${rel}','detail',${d})`, DETAIL[d].label)).join('')}</div>
+        <p class="tiny" style="margin-top:8px">${esc(DETAIL[p.detail].blurb)}</p>
+      </div>
+
+      ${rel === 'partner' ? '' : `<p class="tiny" style="margin-top:14px">
+        Lines about closeness stay in the partner pool whatever you set here.</p>`}
+    </div>`;
+  }).join('');
+}
+
+/* ==================== owner: invite builder ==================== */
+function newInvite(){
+  draft = { rel:'friend', editId:null, ...presetFor('friend') };
+  document.getElementById('i-name').value = '';
+  renderRelChips(); renderPreview();
+  go('s-invite');
+}
+function renderRelChips(){
+  document.getElementById('i-rel').innerHTML = Object.keys(RELATIONSHIPS).map(r=>
+    `<button class="chip ${draft.rel===r?'on':''}" onclick="setRel('${r}')">${RELATIONSHIPS[r].label}</button>`).join('');
+  /* The shipped blurb describes the shipped preset. Once she has edited a
+     relationship on the advanced page that sentence is no longer true, so it gets
+     described from the live setting instead. */
+  const rel = draft.rel;
+  const edited = !!(S.relconf && S.relconf[rel]);
+  const p = presetFor(rel);
+  document.getElementById('rel-blurb').textContent = edited
+    ? `${TONES[p.tone].label}, ${horizonLabel(p.horizon).toLowerCase()}${
+        p.detail >= 2 ? ', with your cycle day and the graph' : ''}. Your setting, not the default.`
+    : RELATIONSHIPS[rel].blurb;
+}
+function setRel(r){
+  draft = { ...draft, rel:r, ...presetFor(r) };
+  renderRelChips(); renderPreview();
+}
+
+let PS = null;   // invite preview state
+function renderPreview(){
+  PS = {
+    p: { n:S.name, tone:draft.tone, detail:draft.detail, horizon:draft.horizon, rel:draft.rel,
+         predictable:S.predictable, note:S.notes.today },
+    st: cycleStats(S.starts)
+  };
+  selPrev(0);
+}
+function selPrev(i){
+  if(!PS) return;
+  const nm = document.getElementById('i-name').value.trim() || 'They';
+  const days = daysAhead(draft.horizon, PS.st.avg);
+  document.getElementById('inv-preview').innerHTML =
+    guestCardHTML(PS.p, PS.st, i, 'selPrev') +
+    `<p class="tiny" style="margin-top:-4px">${esc(nm)} sees exactly this, updating on its own each day. ${
+      days>1 ? `They can scroll ${days} days ahead, which lets them work out roughly when your period is due.`
+             : `They only ever see the day they open it, so nothing about your dates can be worked out.`}</p>`;
+  revealSelected('inv-preview');
+}
+
+async function createLink(){
+  const name = document.getElementById('i-name').value.trim();
+  if(!name){ toast('Who is it for?'); return; }
+  const st = cycleStats(S.starts);
+  if(!st.last){ toast('Log a period first'); return; }
+
+  const expires = iso(addDays(new Date(), st.avg*3));
+  const payload = {
+    v:2, n:S.name, s:iso(st.last), c:st.avg,
+    t:draft.tone, d:draft.detail, h:draft.horizon, r:draft.rel, x:expires, p:S.predictable,
+    note: S.predictable ? undefined : (S.notes.today||'')
+  };
+  const frag = await pack(payload);
+  const inv = { id:'i'+Date.now().toString(36), name, tone:draft.tone, rel:draft.rel,
+                detail:draft.detail, horizon:draft.horizon,
+                created: iso(new Date()), expires, frag };
+  S.invites.push(inv); save();
+  showLink(inv);
+  go('s-link');
+}
+
+/* One screen for a link she has just made and a link she made last month, so the
+   address stops being something she sees once and then can only destroy. */
+let shownInvite = null;
+function showLink(inv){
+  if(!inv) return;
+  shownInvite = inv.id;
+  const url = linkFor(inv);
+  const dead = expired(inv);
+
+  document.getElementById('link-title').textContent =
+    dead ? inv.name + "'s link has expired" : 'Ready to send to ' + inv.name;
+  document.getElementById('link-out').textContent = url;
+  document.getElementById('link-out').dataset.url = url;
+  /* No share sheet on this device, so don't offer one. */
+  document.getElementById('btn-share').textContent =
+    navigator.share ? 'Send it to ' + inv.name : 'Copy the link';
+
+  const warn = document.getElementById('base-warn');
+  warn.style.display = baseIsShareable() ? 'none' : 'block';
+  document.getElementById('f-base').value = (S.base || '');
+}
+function openLink(id){
+  const inv = S.invites.find(i => i.id === id);
+  if(!inv) return;
+  showLink(inv);
+  go('s-link');
+}
+/* The share sheet is the actual moment of this product: she picks one person in
+   WhatsApp and it is gone. Copy is the fallback, not the main road. */
+async function shareLink(){
+  const box = document.getElementById('link-out');
+  const url = box.dataset.url;
+  if(navigator.share){
+    try{
+      await navigator.share({ title:'Hermometer', text:`${S.name} opened a window for you.`, url });
+      return;
+    }catch(e){
+      if(e && e.name === 'AbortError') return;   // she backed out of the sheet
+    }
+  }
+  copyLink();
+}
+/* The async clipboard needs a permission an embedded frame is usually not granted,
+   and it fails by rejecting a promise rather than by being absent, so feature
+   detection alone never catches it. Fall through to the old synchronous copy,
+   which is allowed in far more places, and only then ask her to copy by hand. */
+async function copyLink(){
+  const url = document.getElementById('link-out').dataset.url;
+  if(navigator.clipboard && window.isSecureContext){
+    try{ await navigator.clipboard.writeText(url); toast('Copied'); return; }
+    catch(e){ /* permissions policy said no; try the fallback below */ }
+  }
+  if(legacyCopy(url)){ toast('Copied'); return; }
+  selectLink();
+  toast('Select it and copy');
+}
+function legacyCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed; top:0; left:0; width:1px; height:1px; opacity:0';
+  document.body.appendChild(ta);
+  let ok = false;
+  try{
+    ta.select(); ta.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy');
+  }catch(e){ ok = false; }
+  ta.remove();
+  return ok;
+}
+function selectLink(){
+  const el = document.getElementById('link-out');
+  const r = document.createRange(); r.selectNodeContents(el);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+/* The preview opens against wherever this copy is actually running, not against the
+   address she is sending out, so it still works before a real one is configured. */
+function openAsGuest(){
+  const inv = S.invites.find(i => i.id === shownInvite);
+  const frag = inv ? (inv.frag || (inv.url||'').split('#i=')[1]) : '';
+  location.href = autoBase() + '#i=' + frag;
+  location.reload();
+}
+
+/* ==================== the guest card ==================== */
+function hormoneSVG(day, avg){
+  const W=300,H=110,P={t:14,r:10,b:22,l:26};
+  const cw=W-P.l-P.r, ch=H-P.t-P.b;
+  const X = f => P.l + f*cw;
+  const Y = v => H-P.b-(v/100)*ch;
+  const oest=[[1,10],[5,15],[7,25],[10,60],[12,85],[13,90],[14,70],[16,40],[20,50],[22,55],[24,45],[26,20],[28,10]];
+  const prog=[[1,5],[7,5],[13,10],[15,15],[18,50],[21,80],[23,70],[25,40],[28,5]];
+  const test=[[1,10],[7,12],[12,20],[14,25],[16,20],[21,15],[28,10]];
+  const path = (data,col) => {
+    let p = `M ${X((data[0][0]-1)/27)} ${Y(data[0][1])}`;
+    for(let i=1;i<data.length;i++){
+      const x0=X((data[i-1][0]-1)/27), y0=Y(data[i-1][1]);
+      const x1=X((data[i][0]-1)/27),   y1=Y(data[i][1]);
+      const mx=(x0+x1)/2;
+      p += ` C ${mx} ${y0}, ${mx} ${y1}, ${x1} ${y1}`;
+    }
+    return `<path d="${p}" stroke="${col}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  };
+  const f = (day-1)/Math.max(1,avg-1);
+  const ticks = [1,7,14,21,28].map(d=>`<text x="${X((d-1)/27)}" y="${H-P.b+13}" text-anchor="middle" font-size="8" fill="#9A938E">${Math.round(d/28*avg)}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="120">
+    <line x1="${P.l}" y1="${H-P.b}" x2="${W-P.r}" y2="${H-P.b}" stroke="#E7E0D8"/>
+    ${path(oest,'#B47EA0')}${path(prog,'#7FA5B5')}${path(test,'#A8968C')}
+    <line x1="${X(f)}" y1="${P.t}" x2="${X(f)}" y2="${H-P.b}" stroke="#363434" stroke-width="1.4" stroke-dasharray="2,2"/>
+    ${ticks}</svg>`;
+}
+
+/* Horizon is its own control, not a function of detail. A forward view of any length
+   lets someone back-compute her period date, so she decides it per person and can switch it off. */
+function daysAhead(horizon, avg){ return horizon === -1 ? avg : Math.max(0, horizon|0); }
+
+function timelineHTML(n, st, sel, fn){
+  let chips = '';
+  for(let i=0;i<n;i++){
+    const when = addDays(new Date(), i);
+    const r = reading(st.last, st.avg, when);
+    if(!r) continue;
+    const m = PHASE_META[r.phase];
+    const lab = i===0 ? 'Today' : (i===1 ? 'Tmrw' : when.toLocaleDateString('en-GB',{weekday:'short'}));
+    chips += `<button class="tl ${i===sel?'on':''}" onclick="${fn}(${i})"
+      aria-label="${lab} ${when.getDate()}, ${m.soft}" title="${m.soft}">
+      <span class="tl-lab"><span class="tl-d">${lab}</span><span class="tl-n">${when.getDate()}</span></span>
+      <span class="tl-bar" style="background:${accent(r.phase)}"></span></button>`;
+  }
+  return `<div class="tlwrap"><div class="tlrow">${chips}</div></div>`;
+}
+
+/* Keep the selected day visible when it sits off the end of the strip. */
+function revealSelected(containerId){
+  const el = document.querySelector('#'+containerId+' .tl.on');
+  if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest', inline:'center'});
+}
+
+/* Accepts either an owner-side draft {tone,detail,horizon} or a decoded payload {t,d,h}.
+   sel is a day offset from today; fn is the name of the select handler to wire the strip to. */
+function guestCardHTML(p, st, sel, fn){
+  const detail  = p.detail !== undefined ? p.detail  : (p.d !== undefined ? p.d : 1);
+  const horizon = p.horizon!== undefined ? p.horizon : (p.h !== undefined ? p.h : 5);
+  const tone = p.tone || p.t || 'plain';
+  const rel  = p.rel  || p.r || 'other';
+  const n = daysAhead(horizon, st.avg);
+  sel = n > 0 ? Math.min(sel||0, n-1) : 0;
+  const when = addDays(new Date(), sel);
+  const rNow = reading(st.last, st.avg, new Date());   // staleness is judged on today
+  const r = reading(st.last, st.avg, when);
+
+  if(!p.predictable){
+    const note = (p.note||'').trim();
+    return `<div class="card">
+      <h3>${esc(p.n)} says</h3>
+      <p class="quote">${note ? esc(note) : `${esc(p.n)} hasn't written anything for today.`}</p>
+      <p class="tiny" style="margin-top:12px">${esc(p.n)}'s cycle isn't predictable, so Hermometer doesn't estimate. You only see what she writes.</p>
+    </div>`;
+  }
+  if(!rNow || rNow.stale || !r){
+    return `<div class="card">
+      <h3>No read this week</h3>
+      <p class="quote">${esc(p.n)} hasn't updated in a while, so I don't have a read on this week.</p>
+      <p class="tiny" style="margin-top:12px">Nothing is wrong. The estimate just goes quiet rather than guessing.</p>
+    </div>`;
+  }
+
+  const m = PHASE_META[r.phase];
+  let html = n > 1 ? timelineHTML(n, st, sel, fn) : '';
+
+  if(sel > 0){
+    html += `<div class="dayhead">${sel===1?'Tomorrow':'In '+sel+' days'} &middot; ${
+      when.toLocaleDateString('en-GB',{weekday:'long', day:'numeric', month:'long'})}</div>`;
+  }
+
+  html += `
+    <div class="phasecard" style="background:linear-gradient(168deg, ${hex2rgba(accent(r.phase),.17)}, ${hex2rgba(accent(r.phase),.06)}); color:${accent(r.phase)}">
+      ${phaseRing(r.phase)}
+      <div>
+        <div class="phaselabel" style="color:${accent(r.phase)}">${m.soft}</div>
+        ${detail>=2?`<div class="phasesub">${m.clinical} &middot; day ${r.day} of ~${st.avg}</div>`:''}
+      </div>
+    </div>
+    <div class="card">
+      <p class="quote">${esc(lineFor(r.phase, tone, when, rel))}</p>
+      <div class="sugg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+        <span>${esc(suggFor(r.phase, when, rel))}</span>
+      </div>
+    </div>`;
+
+  if(detail>=2){
+    html += `<div class="card"><h3>Where that comes from</h3>
+      ${hormoneSVG(r.day, st.avg)}
+      <p class="tiny" style="margin-top:6px">
+        <span class="dot" style="background:#B47EA0"></span>Oestrogen
+        <span class="dot" style="background:#7FA5B5; margin-left:10px"></span>Progesterone
+        <span class="dot" style="background:#A8968C; margin-left:10px"></span>Testosterone
+      </p></div>`;
+  }
+  return html;
+}
+
+/* ==================== guest boot ==================== */
+async function bootGuest(frag){
+  const p = await unpack(frag);
+  if(!p || p.v!==2){
+    document.getElementById('guest-body').innerHTML =
+      `<div class="card"><h3>This link doesn't work</h3><p style="margin:0">It may have been cut short in a message. Ask for a fresh one.</p></div>`;
+    document.getElementById('g-title').textContent = 'Hermometer';
+    go('s-guest', true); return;
+  }
+
+  document.getElementById('g-hello').textContent = p.n + ' let you in.';
+  document.querySelectorAll('.g-name').forEach(e=>e.textContent = p.n);
+  document.getElementById('g-title').textContent = p.n;
+
+  const body = document.getElementById('guest-body');
+  const foot = document.getElementById('guest-foot');
+
+  if(d0(new Date()) > d0(p.x)){
+    body.innerHTML = `<div class="card"><h3>This window has closed</h3>
+      <p class="quote">${esc(p.n)} will send a new link if she wants to.</p>
+      <p class="tiny" style="margin-top:12px">Links stop after three cycles so the choice gets made again rather than assumed.</p></div>`;
+    foot.innerHTML = '';
+    go('s-gintro', true); return;
+  }
+
+  /* Links issued before horizon became its own control carry a 1-3 tier in `d` and no `h`. */
+  const legacy = p.h === undefined;
+  const detail  = legacy ? (p.d >= 3 ? 2 : 1) : p.d;
+  const horizon = legacy ? (p.d >= 3 ? -1 : (p.d >= 2 ? 14 : 5)) : p.h;
+
+  GS = { p: { n:p.n, tone:p.t, detail, horizon, rel: p.r || 'other',
+              predictable:p.p, note:p.note },
+         st: { last: d0(p.s), avg: p.c, samples: 3 } };
+  selGuest(0);
+  foot.innerHTML = `<p class="tiny" style="text-align:center">
+      Written by Hermometer in the tone ${esc(p.n)} chose.<br>
+      This window stays open until ${fmt(p.x)}.</p>`;
+  go('s-gintro', true);
+}
+
+let GS = null;   // guest view state
+function selGuest(i){
+  if(!GS) return;
+  document.getElementById('guest-body').innerHTML = guestCardHTML(GS.p, GS.st, i, 'selGuest');
+  revealSelected('guest-body');
+}
+
+/* ==================== boot ==================== */
+(function(){
+  const h = location.hash || '';
+  if(h.startsWith('#i=')){ bootGuest(h.slice(3)); return; }
+  load();
+  if(S && S.name){ tab('today'); go('s-home', true); }
+  else { go('s-welcome', true); }
+})();
+
+/* Installs to the home screen and runs offline, which the spec asks for and which
+   also stops a guest link dying on a bad train connection. Registration is optional:
+   a sandboxed origin refuses it and everything else still works. */
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => console.info('No service worker here:', e.message));
+  });
+}
+</script>
 </body>
 </html>
