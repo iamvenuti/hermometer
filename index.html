@@ -1325,6 +1325,14 @@ function selGuest(i){
   else { go('s-welcome', true); }
 })();
 
+/* A new link arriving in a tab that is already open changes only the fragment, so
+   the document never reloads and the boot below never runs again. Without this, a
+   guest who kept the page open sees the old card, or nothing, and has no way to
+   tell that the link she just sent did anything at all. */
+window.addEventListener('hashchange', () => {
+  if((location.hash || '').startsWith('#i=')) location.reload();
+});
+
 /* Installs to the home screen and runs offline, which the spec asks for and which
    also stops a guest link dying on a bad train connection. Registration is optional:
    a sandboxed origin refuses it and everything else still works. */
