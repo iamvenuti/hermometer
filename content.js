@@ -12,16 +12,34 @@ const PHASES = ['menstruation','follicular','late-follicular','ovulation','early
 /* Palette validated with the dataviz six-checks validator against both surfaces.
    Light passes all checks. Dark passes with one deutan WARN on menstruation vs
    follicular at dE 7.5, which is legal because the phase name is always shown as
-   text beside the colour and the timeline chips carry gaps. Do not hand-tune these
-   without re-running the validator. */
+   text beside the colour. Since the flashier direction, each phase also carries its
+   own icon, so colour is now the third cue rather than the second. Do not hand-tune
+   `accent` or `dark` without re-running the validator.
+
+   g1/g2 are the icon-badge gradient stops, light to dark at 160deg. anim is the
+   handful of phases that move: nothing else animates, deliberately. */
 const PHASE_META = {
-  'menstruation':     { soft:'Running on low',    clinical:'Menstruation',      accent:'#AE2F4E', dark:'#E36279', forecast:'a low stretch' },
-  'follicular':       { soft:'Coming back up',    clinical:'Follicular',        accent:'#5FAF50', dark:'#3D9A38', forecast:'her energy coming back' },
-  'late-follicular':  { soft:'Building',          clinical:'Late follicular',   accent:'#1C7CB8', dark:'#4193D2', forecast:'a high, sociable stretch' },
-  'ovulation':        { soft:'Full tank',         clinical:'Ovulation',         accent:'#E39B1F', dark:'#C08A1E', forecast:'her best few days' },
-  'early-luteal':     { soft:'Steady',            clinical:'Early luteal',      accent:'#8D5FD6', dark:'#9A72E4', forecast:'things settling down' },
-  'mid-luteal':       { soft:'Winding down',      clinical:'Mid luteal',        accent:'#A8631F', dark:'#A55D1E', forecast:'a quieter, sleepier stretch' },
-  'late-luteal':      { soft:'Thin-skinned week', clinical:'Late luteal (PMS)', accent:'#EE8CBE', dark:'#CE6D9E', forecast:'a sensitive stretch' }
+  'menstruation':     { soft:'Running on low',    clinical:'Menstruation',      accent:'#AE2F4E', dark:'#E36279', forecast:'a low stretch',
+                        g1:'#E36279', g2:'#AE2F4E', shadow:'174,47,78',
+                        icon:'<path d="M12 2.5c3 5 7 9.2 7 13.2A7 7 0 0 1 5 15.7C5 11.7 9 7.5 12 2.5Z"/>' },
+  'follicular':       { soft:'Coming back up',    clinical:'Follicular',        accent:'#5FAF50', dark:'#3D9A38', forecast:'her energy coming back',
+                        g1:'#8ED67F', g2:'#3D9A38', shadow:'61,154,56',
+                        icon:'<path d="M12 21V10"/><path d="M12 10c0-4 3-6 6-6 0 4-2 7-6 6Z"/>' },
+  'late-follicular':  { soft:'Building',          clinical:'Late follicular',   accent:'#1C7CB8', dark:'#4193D2', forecast:'a high, sociable stretch',
+                        g1:'#4FA9DE', g2:'#1C7CB8', shadow:'28,124,184',
+                        icon:'<path d="M3 17h18"/><path d="M6 17a6 6 0 0 1 12 0"/>' },
+  'ovulation':        { soft:'Full tank',         clinical:'Ovulation',         accent:'#E39B1F', dark:'#C08A1E', forecast:'her best few days',
+                        g1:'#F4B94A', g2:'#E39B1F', shadow:'227,155,31', anim:'spin',
+                        icon:'<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3"/>' },
+  'early-luteal':     { soft:'Steady',            clinical:'Early luteal',      accent:'#8D5FD6', dark:'#9A72E4', forecast:'things settling down',
+                        g1:'#AC8CE8', g2:'#8D5FD6', shadow:'141,95,214',
+                        icon:'<path d="M17 15a5 5 0 1 1-4.6-6.98A6 6 0 0 0 17 15Z"/>' },
+  'mid-luteal':       { soft:'Winding down',      clinical:'Mid luteal',        accent:'#A8631F', dark:'#A55D1E', forecast:'a quieter, sleepier stretch',
+                        g1:'#C68B4E', g2:'#A8631F', shadow:'168,99,31',
+                        icon:'<path d="M20 13c0 4-3.5 7-8 7s-8-3-8-7c3 1 5-.5 5-3 2 1.5 4 1 4-1.5 3 1 7 1.5 7 4.5Z"/>' },
+  'late-luteal':      { soft:'Thin-skinned week', clinical:'Late luteal (PMS)', accent:'#EE8CBE', dark:'#CE6D9E', forecast:'a sensitive stretch',
+                        g1:'#F5AED0', g2:'#CE6D9E', shadow:'206,109,158', anim:'float',
+                        icon:'<path d="M6 12a4 4 0 0 1 3.8-4A5 5 0 0 1 19 10a3.5 3.5 0 0 1-1 6.9H8a3 3 0 0 1-2-4.9Z"/>' }
 };
 
 const TONES = {

@@ -13,40 +13,55 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* The neutrals carry a red-yellow bias so they sit under the crimson rather than
-   beside it. Cards are a warm off-white, never #FFF: a pure white rectangle on
-   cream is the look of a medical form, which is the one register this product
-   cannot afford. Dark is a separately selected set, never an automatic flip. */
+/* Flashier direction. Cards go back to white, but the ground moved down to a
+   deeper toasted cream, so white now reads as lift rather than as a medical form.
+   Hairlines and chip fills are alpha over the ground rather than fixed hexes, so
+   they hold at both ends without a second set of values.
+   Dark is a separately selected set, never an automatic flip. */
 :root{
-  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
-  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
-  --shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055);
+  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#8A7C71; --line:rgba(42,37,35,.1);
+  --card:#FFFFFF; --card-alt:#FBF3E7; --accent:#AE2F4E; --shell:#E4D8C6; --on-ink:#F6EEE3;
+  --chip-off:rgba(42,37,35,.05); --chip-border:rgba(42,37,35,.12);
+  --shadow:0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line);
+  --raise:0 16px 40px -14px rgba(0,0,0,.28), 0 0 0 1px var(--line);
   --lift:0 12px 36px rgba(48,32,22,.16);
-  --serif:ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --grad-accent:linear-gradient(135deg,#E36279,#AE2F4E);
+  --grad-amber:linear-gradient(135deg,#F4B94A,#E39B1F);
+  --serif:'Fraunces',ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
   --sans:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
-    --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
-    --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px rgba(255,241,228,.055);
+    --cream:#1B1817; --charcoal:#FBF7F1; --muted:#9C9088; --line:rgba(251,247,241,.12);
+    --card:#252120; --card-alt:#2A2523; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+    --chip-off:rgba(251,247,241,.08); --chip-border:rgba(251,247,241,.16);
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px var(--line);
+    --raise:0 20px 50px -18px rgba(0,0,0,.35), 0 0 0 1px var(--line);
     --lift:0 12px 36px rgba(0,0,0,.5);
   }
 }
 /* An explicit theme choice has to beat the OS preference in both directions. */
 :root[data-theme="light"]{
-  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
-  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
-  --shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055);
-  --lift:0 12px 36px rgba(48,32,22,.16);
+  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#8A7C71; --line:rgba(42,37,35,.1);
+  --card:#FFFFFF; --card-alt:#FBF3E7; --accent:#AE2F4E; --shell:#E4D8C6; --on-ink:#F6EEE3;
+  --chip-off:rgba(42,37,35,.05); --chip-border:rgba(42,37,35,.12);
+  --shadow:0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line);
+  --raise:0 16px 40px -14px rgba(0,0,0,.28), 0 0 0 1px var(--line);
 }
 :root[data-theme="dark"]{
-  --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
-  --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
-  --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px rgba(255,241,228,.055);
-  --lift:0 12px 36px rgba(0,0,0,.5);
+  --cream:#1B1817; --charcoal:#FBF7F1; --muted:#9C9088; --line:rgba(251,247,241,.12);
+  --card:#252120; --card-alt:#2A2523; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+  --chip-off:rgba(251,247,241,.08); --chip-border:rgba(251,247,241,.16);
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px var(--line);
+  --raise:0 20px 50px -18px rgba(0,0,0,.35), 0 0 0 1px var(--line);
 }
+
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 *{box-sizing:border-box;margin:0;padding:0}
 /* Manrope first so a local install still wins; otherwise the platform face, which on
    iOS is SF Pro and is the right voice for a phone anyway. No webfont URL: the
@@ -87,7 +102,7 @@ body{
   .screen{padding:28px 24px 32px}
 }
 .screen::-webkit-scrollbar{width:6px}
-.screen::-webkit-scrollbar-thumb{background:var(--line); border-radius:3px}
+.screen::-webkit-scrollbar-thumb{background:var(--chip-border); border-radius:3px}
 .screen::-webkit-scrollbar-track{background:transparent}
 .screen.active{display:flex}
 /* A serif for the things she says and the things said to her, the sans for the
@@ -117,7 +132,7 @@ p{font-size:15.5px; line-height:1.62; color:var(--charcoal); margin-bottom:14px}
 .back svg{width:17px; height:17px; flex:none}
 .back:active{opacity:.6}
 
-.card{background:var(--card); border-radius:20px; padding:20px; margin-bottom:14px;
+.card{background:var(--card); border-radius:22px; padding:20px; margin-bottom:14px;
   box-shadow:var(--shadow)}
 .card h2{font-size:20px; margin-bottom:4px}
 
@@ -137,12 +152,15 @@ p{font-size:15.5px; line-height:1.62; color:var(--charcoal); margin-bottom:14px}
 /* touch-action kills the 300ms tap delay; min-height keeps every target thumb-sized. */
 button{font-family:inherit; cursor:pointer; border:none; touch-action:manipulation}
 :focus-visible{outline:2.5px solid var(--accent); outline-offset:2px; border-radius:6px}
-.btn{width:100%; min-height:50px; padding:15px; border-radius:14px; font-size:15px; font-weight:700;
-  background:var(--charcoal); color:var(--on-ink); transition:opacity .15s}
-.btn:active{opacity:.75}
-.btn.ghost{background:transparent; color:var(--charcoal); box-shadow:inset 0 0 0 1.5px var(--line)}
-.btn.accent{background:var(--accent); color:#FFFFFF}
-.btn.sm{min-height:44px; padding:11px; font-size:13.5px; border-radius:11px}
+/* Pills throughout. The CTA is the accent gradient with a shadow in its own hue,
+   which is what makes the direction read as louder than a flat fill would. */
+.btn{width:100%; min-height:52px; padding:15px; border-radius:99px; font-size:15px; font-weight:800;
+  background:var(--charcoal); color:var(--on-ink); transition:opacity .15s, transform .12s}
+.btn:active{opacity:.85; transform:translateY(1px)}
+.btn.ghost{background:transparent; color:var(--charcoal); box-shadow:inset 0 0 0 2px var(--line)}
+.btn.accent{background:var(--grad-accent); color:#FFFFFF;
+  box-shadow:0 10px 22px -8px rgba(174,47,78,.55)}
+.btn.sm{min-height:44px; padding:11px 18px; font-size:13.5px}
 .linkbtn{background:none; color:var(--muted); font-size:13px; text-decoration:underline;
   padding:12px 0; min-height:44px}
 .linkbtn.danger{color:var(--accent)}
@@ -151,7 +169,7 @@ label{display:block; font-size:13px; font-weight:700; margin-bottom:6px}
 /* 16px is not a taste call: Safari force-zooms any focused field below it and the
    layout never comes back. */
 input[type=text],input[type=date],select,textarea{
-  width:100%; min-height:48px; padding:12px 13px; border-radius:12px; border:1.5px solid var(--line);
+  width:100%; min-height:48px; padding:12px 15px; border-radius:16px; border:1.5px solid var(--chip-border);
   background:var(--card); font-family:inherit; font-size:16px; color:var(--charcoal)}
 input[type=date]{display:block; -webkit-appearance:none; appearance:none}
 textarea{resize:vertical; min-height:84px; font-size:16px}
@@ -159,27 +177,36 @@ input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)
 .field{margin-bottom:16px}
 
 .chips{display:flex; gap:8px; flex-wrap:wrap}
-.chip{min-height:44px; padding:12px 15px; border-radius:12px; font-size:13.5px; font-weight:700;
-  background:var(--card); box-shadow:inset 0 0 0 1.5px var(--line); color:var(--muted);
+.chip{min-height:44px; padding:12px 17px; border-radius:99px; font-size:13.5px; font-weight:700;
+  background:var(--chip-off); box-shadow:inset 0 0 0 1.5px var(--chip-border); color:var(--muted);
   transition:box-shadow .14s, color .14s, background .14s}
-.chip.on{background:var(--charcoal); color:var(--on-ink); box-shadow:none}
+.chip.on{background:var(--grad-accent); color:#FFFFFF; box-shadow:0 8px 18px -8px rgba(174,47,78,.55)}
 
 /* The tabs stay put while the day scrolls under them: on a phone they are the
    only way back out of a tab and they were scrolling off the top. */
-.tabs{display:flex; gap:4px; padding:5px; background:var(--line); border-radius:14px;
+.tabs{display:flex; gap:4px; padding:5px; background:var(--chip-off); border-radius:99px;
   margin-bottom:18px; position:sticky; top:0; z-index:10;
   box-shadow:0 0 0 6px var(--cream)}
-.tab{flex:1; min-height:42px; padding:11px 6px; border-radius:9px; font-size:13px; font-weight:700;
+.tab{flex:1; min-height:42px; padding:11px 6px; border-radius:99px; font-size:13px; font-weight:700;
   background:transparent; color:var(--muted)}
 .tab.on{background:var(--card); color:var(--charcoal); box-shadow:0 1px 2px rgba(0,0,0,.08)}
 
-.phasecard{border-radius:24px; padding:26px 20px 22px; margin-bottom:14px; text-align:center;
-  display:flex; flex-direction:column; align-items:center; gap:13px; position:relative}
-.phaselabel{font-family:var(--serif); font-size:27px; font-weight:600; letter-spacing:-.4px;
-  margin-bottom:3px; line-height:1.14}
-.phasesub{font-size:11px; font-weight:700; opacity:.72; text-transform:uppercase; letter-spacing:1px}
-.ring{width:92px; height:92px; flex:none}
-.ring .seg{transition:opacity .3s, stroke .3s}
+/* The hero. Sits on a gradient from the alt card surface into the ground, so it
+   reads as a raised pane rather than a tinted box. */
+.phasecard{border-radius:28px; padding:26px 20px 22px; margin-bottom:14px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:13px; position:relative;
+  background:linear-gradient(155deg, var(--card-alt), var(--cream)); box-shadow:var(--shadow)}
+.phaselabel{font-family:var(--serif); font-size:26px; font-weight:600; letter-spacing:-.4px;
+  margin-bottom:3px; line-height:1.16}
+.phasesub{font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+
+/* Gradient badge, white stroke icon, drop shadow in the badge's own darker stop.
+   The icon is what makes phase legible without relying on colour, which matters
+   more here than it did with the ring. */
+.pbadge{flex:none; display:flex; align-items:center; justify-content:center}
+.pbadge svg{display:block}
+.pbadge.spin{animation:spin-slow 14s linear infinite}
+.pbadge.float{animation:float 3.6s ease-in-out infinite}
 
 /* Her line, and the one place the page is allowed to feel like writing rather than
    interface. Serif, generous, and the largest thing on the card. */
@@ -197,19 +224,20 @@ input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)
 .person .nm{font-size:14.5px; font-weight:700}
 .person .dt{font-size:11.5px; color:var(--muted); margin-top:1px}
 .badge{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px;
-  padding:3px 7px; border-radius:6px; background:var(--line); color:var(--muted)}
-.badge.warn{background:color-mix(in srgb, var(--card) 78%, #AE2F4E); color:var(--accent)}
+  padding:4px 9px; border-radius:99px; background:var(--chip-off); color:var(--muted)}
+.badge.warn{background:var(--grad-amber); color:#3A2A08}
 
 .pactions{display:flex; flex-direction:column; align-items:flex-end; gap:0; flex:none; margin-left:8px}
 .pactions .linkbtn{padding:5px 0; min-height:0; font-size:12.5px}
 
 .empty{text-align:center; padding:34px 10px; color:var(--muted); font-size:14px; line-height:1.6}
 
-.linkbox{background:var(--line); border-radius:12px; padding:12px; font-family:ui-monospace,Menlo,monospace;
+.linkbox{background:var(--chip-off); border-radius:14px; padding:12px; font-family:ui-monospace,Menlo,monospace;
   font-size:10.5px; word-break:break-all; line-height:1.5; color:var(--muted); max-height:96px; overflow-y:auto}
 
-.notice{background:color-mix(in srgb, var(--card) 84%, #E39B1F); border-radius:14px; padding:14px;
-  font-size:12.5px; line-height:1.6; color:var(--charcoal); margin-bottom:14px; opacity:.94}
+.notice{background:linear-gradient(135deg, rgba(244,185,74,.16), rgba(227,155,31,.13));
+  box-shadow:inset 0 0 0 1.5px rgba(227,155,31,.28); border-radius:18px; padding:15px;
+  font-size:12.5px; line-height:1.6; color:var(--charcoal); margin-bottom:14px}
 .notice strong{font-weight:800}
 
 .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px; vertical-align:middle}
@@ -219,17 +247,18 @@ input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)
 .tlrow{display:flex; gap:7px; overflow-x:auto; padding:2px 2px 8px; scroll-snap-type:x proximity;
   -webkit-overflow-scrolling:touch}
 .tlrow::-webkit-scrollbar{height:4px}
-.tlrow::-webkit-scrollbar-thumb{background:var(--line); border-radius:2px}
-.tl{flex:none; width:48px; min-height:46px; padding:4px 0; background:none; scroll-snap-align:start;
-  display:flex; flex-direction:column; align-items:stretch; gap:6px; transition:transform .14s}
-.tl.on{transform:translateY(-2px)}
+.tlrow::-webkit-scrollbar-thumb{background:var(--chip-border); border-radius:2px}
+/* Days are now icon badges rather than colour bands, so a phase change reads as a
+   change of shape and not only of hue. Unselected days sit back at 55% rather than
+   changing colour, which keeps the run of days legible as one strip. */
+.tl{flex:none; width:52px; min-height:46px; padding:4px 0; background:none; scroll-snap-align:start;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  transition:transform .14s, opacity .14s; opacity:.55}
+.tl.on{transform:translateY(-3px); opacity:1}
 .tl-lab{display:flex; flex-direction:column; align-items:center; gap:1px}
-.tl-d{font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted)}
-.tl-n{font-size:14px; font-weight:800; line-height:1; color:var(--muted); transition:color .14s}
-.tl.on .tl-d, .tl.on .tl-n{color:var(--charcoal)}
-/* 2px surface gap between fills, per mark spec: the band is inset, not butted */
-.tl-bar{height:10px; border-radius:5px; margin:0 1px; opacity:.42; transition:opacity .14s, box-shadow .14s}
-.tl.on .tl-bar{opacity:1; box-shadow:0 0 0 2px var(--cream), 0 0 0 3.5px var(--charcoal)}
+.tl-d{font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted)}
+.tl-n{font-size:13px; font-weight:800; line-height:1; color:var(--muted); transition:color .14s}
+.tl.on .tl-d, .tl.on .tl-n{color:var(--charcoal); font-weight:800}
 .dayhead{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.6px;
   color:var(--muted); text-align:center; margin-bottom:9px}
 
@@ -251,7 +280,11 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
 .daterow .btn{width:auto; flex:none; padding:11px 18px}
 
 @media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+  *,*::before,*::after{transition-duration:.01ms !important}
+  /* The phase badges loop forever, so shortening the duration would spin them
+     thousands of times a second rather than stopping them. They have to be turned
+     off outright. */
+  *,*::before,*::after{animation:none !important}
   .toast{transition:none}
 }
 </style>
@@ -732,21 +765,22 @@ new MutationObserver(repaint).observe(document.documentElement, { attributeFilte
    This is a selected dark palette, never an automatic flip of the light one. */
 function accent(phase){ const m = PHASE_META[phase]; return isDark() ? m.dark : m.accent; }
 
-/* Seven arcs, one per phase, current phase lit. Position within the phase is never
-   drawn, so the ring adds no disclosure beyond the phase name already shown. */
-function phaseRing(phase){
-  const R=42, C=52, GAP=5;
-  const step = 360/7, arc = step - GAP;
-  const pt = (a,r) => [C + r*Math.cos((a-90)*Math.PI/180), C + r*Math.sin((a-90)*Math.PI/180)];
-  return `<svg class="ring" viewBox="0 0 104 104" role="img" aria-label="${PHASE_META[phase].soft}">` +
-    PHASES.map((ph,i)=>{
-      const a0 = i*step + GAP/2, a1 = a0 + arc;
-      const [x0,y0] = pt(a0,R), [x1,y1] = pt(a1,R);
-      const on = ph === phase;
-      return `<path class="seg" d="M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"
-        stroke="${on ? accent(ph) : 'var(--charcoal)'}" stroke-width="${on ? 9 : 4.5}"
-        opacity="${on ? 1 : .13}" fill="none" stroke-linecap="round"/>`;
-    }).join('') + `</svg>`;
+/* A gradient badge carrying that phase's icon. Like the ring it replaced, it shows
+   the phase and never a position within it, so it discloses nothing the phase name
+   has not already given away. Unlike the ring, it distinguishes phases by shape as
+   well as colour, which the timeline needs more than the single card does. */
+function phaseBadge(phase, size, shadow){
+  const m = PHASE_META[phase];
+  const r = Math.round(size * 0.30);
+  const ico = Math.round(size * 0.42);
+  const sh = shadow === false ? '' :
+    `box-shadow:0 ${Math.round(size/7)}px ${Math.round(size/3)}px -${Math.round(size/9)}px rgba(${m.shadow},.55);`;
+  return `<span class="pbadge ${m.anim||''}" role="img" aria-label="${esc(m.soft)}"
+      style="width:${size}px; height:${size}px; border-radius:${r}px;
+             background:linear-gradient(160deg, ${m.g1}, ${m.g2}); ${sh}">
+      <svg width="${ico}" height="${ico}" viewBox="0 0 24 24" fill="none" stroke="#fff"
+        stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+    </span>`;
 }
 
 /* Health is the first-choice path in the spec and the one she will reach for on an
@@ -821,8 +855,8 @@ function renderToday(){
   const m = PHASE_META[r.phase];
   const nx = nextChange(st.last, st.avg, new Date());
   body.innerHTML = `
-    <div class="phasecard" style="background:linear-gradient(168deg, ${hex2rgba(accent(r.phase),.17)}, ${hex2rgba(accent(r.phase),.06)}); color:${accent(r.phase)}">
-      ${phaseRing(r.phase)}
+    <div class="phasecard" style="color:${accent(r.phase)}">
+      ${phaseBadge(r.phase, 64)}
       <div>
         <div class="phaselabel" style="color:${accent(r.phase)}">${m.soft}</div>
         <div class="phasesub">${m.clinical} &middot; day ${r.day} of ~${st.avg}</div>
@@ -1192,8 +1226,8 @@ function timelineHTML(n, st, sel, fn){
     const lab = i===0 ? 'Today' : (i===1 ? 'Tmrw' : when.toLocaleDateString('en-GB',{weekday:'short'}));
     chips += `<button class="tl ${i===sel?'on':''}" onclick="${fn}(${i})"
       aria-label="${lab} ${when.getDate()}, ${m.soft}" title="${m.soft}">
-      <span class="tl-lab"><span class="tl-d">${lab}</span><span class="tl-n">${when.getDate()}</span></span>
-      <span class="tl-bar" style="background:${accent(r.phase)}"></span></button>`;
+      ${phaseBadge(r.phase, 42, i===sel)}
+      <span class="tl-lab"><span class="tl-d">${lab}</span><span class="tl-n">${when.getDate()}</span></span></button>`;
   }
   return `<div class="tlwrap"><div class="tlrow">${chips}</div></div>`;
 }
@@ -1242,8 +1276,8 @@ function guestCardHTML(p, st, sel, fn){
   }
 
   html += `
-    <div class="phasecard" style="background:linear-gradient(168deg, ${hex2rgba(accent(r.phase),.17)}, ${hex2rgba(accent(r.phase),.06)}); color:${accent(r.phase)}">
-      ${phaseRing(r.phase)}
+    <div class="phasecard" style="color:${accent(r.phase)}">
+      ${phaseBadge(r.phase, 64)}
       <div>
         <div class="phaselabel" style="color:${accent(r.phase)}">${m.soft}</div>
         ${detail>=2?`<div class="phasesub">${m.clinical} &middot; day ${r.day} of ~${st.avg}</div>`:''}
