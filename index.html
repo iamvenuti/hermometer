@@ -592,10 +592,44 @@ function cycleStats(starts){
   return { last: ds[0]||null, avg, samples: use.length, lengths: use };
 }
 
+/* The luteal phase is the stable half of the cycle: about 14 days, and it varies
+   little between people. Nearly all the difference between a 24-day cycle and a
+   34-day one sits in the follicular phase. So ovulation is counted back from the
+   next period rather than forward from this one.
+
+   The old version floored ovulation at day 10, which was wrong in a specific and
+   consequential way: on a 22-day cycle it placed ovulation on day 10 when it
+   physiologically sits around day 8, and the error grew as cycles got shorter. The
+   floor existed to stop the late-follicular window colliding with menstruation —
+   but on a genuinely short cycle that overlap is real, not an artefact. Ovulation
+   can and does arrive within a few days of bleeding stopping, which is exactly why
+   short-cycle users are told they can conceive from their period. Moving ovulation
+   later to protect a tidy phase order made the app lie about the one thing it is
+   for. The follicular stretch is now allowed to compress, and to vanish. */
+const LUTEAL_DAYS = 14;
+function ovulationDay(cycleLen){
+  return Math.max(6, cycleLen - LUTEAL_DAYS);
+}
+/* Bleeding scales a little with cycle length rather than sitting at a flat 4 days,
+   so a 21-day cycle does not spend a fifth of itself in menstruation. Divided by
+   seven rather than six so that a 28-day cycle still yields exactly 4 days: that is
+   the default until she has logged three cycles, and it is the case the content was
+   written against, so a short-cycle fix has no business moving it. */
+function mensesDays(cycleLen){
+  return Math.min(5, Math.max(3, Math.round(cycleLen / 7)));
+}
 function phaseForDay(day, cycleLen){
-  const ov = Math.max(10, cycleLen - 14);
-  if(day <= 4) return 'menstruation';
-  if(day <= ov-4) return 'follicular';
+  const ov = ovulationDay(cycleLen);
+  const menses = mensesDays(cycleLen);
+  /* Menstruation wins outright. On a very short cycle the fertile window can
+     start before bleeding has finished, and when it does she is told she is
+     bleeding, because that is the fact she can see. */
+  if(day <= menses) return 'menstruation';
+  /* Follicular keeps at least one day even when there is no room for four. On a
+     21-day cycle the arithmetic would otherwise skip it entirely and take a whole
+     phase's content — twenty-four written lines — out of circulation for exactly
+     the people whose cycles the rest of this function was rewritten to serve. */
+  if(day <= Math.max(menses+1, ov-4)) return 'follicular';
   if(day <= ov-2) return 'late-follicular';
   if(day <= ov+1) return 'ovulation';
   if(day <= ov+5) return 'early-luteal';
@@ -775,11 +809,20 @@ function phaseBadge(phase, size, shadow){
   const ico = Math.round(size * 0.42);
   const sh = shadow === false ? '' :
     `box-shadow:0 ${Math.round(size/7)}px ${Math.round(size/3)}px -${Math.round(size/9)}px rgba(${m.shadow},.55);`;
+  /* The icon is drawn twice: a dark halo underneath, the white stroke on top.
+     White alone fails against six of the seven gradients — ovulation never reaches
+     3:1 at either stop, so darkening the lighter end could not have fixed it, and
+     the darker end is a validated phase colour that must not move. A 34% black
+     halo carries the contrast instead, which clears 3:1 on every gradient without
+     touching a single palette value. */
   return `<span class="pbadge ${m.anim||''}" role="img" aria-label="${esc(m.soft)}"
       style="width:${size}px; height:${size}px; border-radius:${r}px;
              background:linear-gradient(160deg, ${m.g1}, ${m.g2}); ${sh}">
-      <svg width="${ico}" height="${ico}" viewBox="0 0 24 24" fill="none" stroke="#fff"
-        stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg>
+      <svg width="${ico}" height="${ico}" viewBox="0 0 24 24" fill="none"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g stroke="rgba(0,0,0,.34)" stroke-width="4.6">${m.icon}</g>
+        <g stroke="#fff" stroke-width="2.3">${m.icon}</g>
+      </svg>
     </span>`;
 }
 
@@ -1337,10 +1380,29 @@ async function bootGuest(frag){
               predictable:p.p, note:p.note },
          st: { last: d0(p.s), avg: p.c, samples: 3 } };
   selGuest(0);
-  foot.innerHTML = `<p class="tiny" style="text-align:center">
+  /* The two-way loop, resolved outward rather than inward. Anything that sent a
+     reply back through Hermometer would need a server to hold it, and the absence
+     of that server is the entire privacy claim. This opens the guest's own
+     messenger with a line they can edit or delete, so the warmth lands in the
+     channel they already use with her and nothing touches this app. She is never
+     told they looked, which stays true. */
+  foot.innerHTML = `
+    ${navigator.share ? `<button class="btn ghost sm" style="margin-bottom:14px"
+        onclick="nudge('${esc(p.n)}')">Say something to ${esc(p.n)}</button>` : ''}
+    <p class="tiny" style="text-align:center">
       Written by Hermometer in the tone ${esc(p.n)} chose.<br>
       This window stays open until ${fmt(p.x)}.</p>`;
   go('s-gintro', true);
+}
+
+/* Deliberately no template about her cycle, her phase or what she "needs". A guest
+   repeating the app's read back at her is the thing the intro screen warns against,
+   and pre-writing it would be the app doing exactly that in their name. It opens
+   empty apart from her name, and whatever they say is theirs. */
+async function nudge(name){
+  try{
+    await navigator.share({ text: `${name} — ` });
+  }catch(e){ /* they backed out, or the sheet is unavailable; nothing to recover */ }
 }
 
 let GS = null;   // guest view state
