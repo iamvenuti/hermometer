@@ -1,0 +1,85 @@
+<!-- @dsCard group="Components" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Buttons, chips &amp; tabs</title>
+<style>
+:root{
+  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
+  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
+    --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--shell); color:var(--charcoal); padding:32px; max-width:460px}
+h2.sec{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px; color:var(--muted); margin:28px 0 12px}
+h2.sec:first-of-type{margin-top:0}
+.group{background:var(--card); border-radius:16px; padding:18px; box-shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055); margin-bottom:8px; display:flex; flex-direction:column; gap:10px}
+button{font-family:inherit; cursor:pointer; border:none}
+.btn{width:100%; min-height:50px; padding:15px; border-radius:14px; font-size:15px; font-weight:700; background:var(--charcoal); color:var(--on-ink)}
+.btn.ghost{background:transparent; color:var(--charcoal); box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.accent{background:var(--accent); color:#FFFFFF}
+.btn.sm{min-height:44px; padding:11px; font-size:13.5px; border-radius:11px; width:auto; align-self:flex-start}
+.linkbtn{background:none; color:var(--muted); font-size:13px; text-decoration:underline; padding:12px 0; min-height:44px; align-self:flex-start}
+.linkbtn.danger{color:var(--accent)}
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{min-height:44px; padding:12px 15px; border-radius:12px; font-size:13.5px; font-weight:700;
+  background:var(--card); box-shadow:inset 0 0 0 1.5px var(--line); color:var(--muted)}
+.chip.on{background:var(--charcoal); color:var(--on-ink); box-shadow:none}
+.tabs{display:flex; gap:4px; padding:5px; background:var(--line); border-radius:14px}
+.tab{flex:1; min-height:42px; padding:11px 6px; border-radius:9px; font-size:13px; font-weight:700; background:transparent; color:var(--muted); border:none; font-family:inherit; cursor:pointer}
+.tab.on{background:var(--card); color:var(--charcoal); box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.lab{font-size:11px; color:var(--muted); margin-top:-2px}
+</style>
+</head>
+<body>
+
+<h2 class="sec">Buttons — primary action per screen</h2>
+<div class="group">
+  <button class="btn">Save</button>
+  <div class="lab">.btn — default, one per screen (dark fill)</div>
+  <button class="btn accent">Create the link</button>
+  <div class="lab">.btn.accent — the one commit action per flow (invite, share)</div>
+  <button class="btn ghost">Cancel</button>
+  <div class="lab">.btn.ghost — secondary, outline only</div>
+  <button class="btn sm">Add</button>
+  <div class="lab">.btn.sm — inline, paired with a field (e.g. add past period)</div>
+  <button class="linkbtn">Read the disclaimer again</button>
+  <div class="lab">.linkbtn — tertiary, text-only</div>
+  <button class="linkbtn danger">Delete everything and start over</button>
+  <div class="lab">.linkbtn.danger — destructive, same weight as tertiary on purpose (no button-red shouting)</div>
+</div>
+
+<h2 class="sec">Chips — selection, not toggle-switches</h2>
+<div class="group">
+  <div class="chips">
+    <button class="chip on">Fairly predictable</button>
+    <button class="chip">Not really</button>
+  </div>
+  <div class="lab">binary choice, e.g. setup's predictability question</div>
+  <div class="chips">
+    <button class="chip">Partner</button>
+    <button class="chip on">Close friend</button>
+    <button class="chip">Family</button>
+    <button class="chip">Someone else</button>
+  </div>
+  <div class="lab">relationship picker on invite — this single choice sets voice + horizon + content pool</div>
+</div>
+
+<h2 class="sec">Tabs — sticky, owner side only</h2>
+<div class="group">
+  <div class="tabs">
+    <button class="tab on">Today</button>
+    <button class="tab">People</button>
+    <button class="tab">Settings</button>
+  </div>
+  <div class="lab">stays pinned above scroll — the only way back out of a tab on a phone</div>
+</div>
+
+</body>
+</html>

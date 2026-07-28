@@ -1,0 +1,138 @@
+<!-- @dsCard group="Screens" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Guest card — all tones &amp; relationships</title>
+<style>
+:root{
+  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
+  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
+  --shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055);
+  --serif:ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
+    --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px rgba(255,241,228,.055);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--shell); color:var(--charcoal); padding:28px}
+p.lede{font-size:13px; color:var(--muted); max-width:640px; margin-bottom:24px; line-height:1.6}
+.wrap{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; align-items:start}
+.cell{background:var(--cream); border-radius:20px; padding:16px; box-shadow:0 0 0 1px var(--line)}
+.eyebrow{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-bottom:10px}
+.card{background:var(--card); border-radius:20px; padding:18px; box-shadow:var(--shadow); margin-bottom:10px}
+.card h3{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px; color:var(--muted); margin-bottom:8px}
+.quote{font-family:var(--serif); font-size:17px; line-height:1.48; font-weight:400; letter-spacing:-.1px; margin-bottom:0}
+.sugg{margin-top:14px; padding-top:13px; border-top:1px solid var(--line); font-size:13px; line-height:1.5; color:var(--muted); display:flex; gap:9px}
+.sugg svg{width:14px; height:14px; flex:none; margin-top:2px; color:var(--accent)}
+.phasecard{border-radius:20px; padding:20px 16px 18px; margin-bottom:10px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px}
+.ring{width:72px; height:72px}
+.phaselabel{font-family:var(--serif); font-size:21px; font-weight:600; letter-spacing:-.3px; line-height:1.14}
+.phasesub{font-size:10px; font-weight:700; opacity:.72; text-transform:uppercase; letter-spacing:1px; margin-top:2px}
+.foot{font-size:11px; color:var(--muted); text-align:center; line-height:1.5; margin-top:4px}
+.tlwrap{background:var(--card); border-radius:14px; padding:10px 6px; box-shadow:var(--shadow); margin-bottom:10px}
+.tlrow{display:flex; gap:5px; overflow-x:auto; padding:2px}
+.tl{flex:none; width:36px; padding:2px 0; display:flex; flex-direction:column; gap:4px; align-items:center}
+.tl.on{transform:translateY(-1px)}
+.tl-d{font-size:8px; font-weight:700; text-transform:uppercase; color:var(--muted)}
+.tl-n{font-size:11px; font-weight:800; color:var(--muted)}
+.tl.on .tl-d,.tl.on .tl-n{color:var(--charcoal)}
+.tl-bar{height:8px; width:100%; border-radius:4px; opacity:.42}
+.tl.on .tl-bar{opacity:1}
+.edge{font-size:13px; color:var(--muted); line-height:1.55}
+</style>
+</head>
+<body>
+<p class="lede">Every state the guest card can be in, same phase (late luteal) held constant so tone and relationship are the only variables. This is the screen that carries the whole product's bet — worth eyeballing all of these together rather than one at a time in the phone mock.</p>
+<div class="wrap" id="wrap"></div>
+
+<script>
+const PHASES = ['menstruation','follicular','late-follicular','ovulation','early-luteal','mid-luteal','late-luteal'];
+function phaseRing(accentColor){
+  const R=42, C=52, GAP=5, step=360/7, arc=step-GAP;
+  const pt=(a,r)=>[C+r*Math.cos((a-90)*Math.PI/180), C+r*Math.sin((a-90)*Math.PI/180)];
+  return `<svg class="ring" viewBox="0 0 104 104">` + PHASES.map((ph,i)=>{
+    const a0=i*step+GAP/2, a1=a0+arc, [x0,y0]=pt(a0,R), [x1,y1]=pt(a1,R), on = i===6;
+    return `<path d="M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}"
+      stroke="${on?accentColor:'#2A2523'}" stroke-width="${on?9:4.5}" opacity="${on?1:.13}" fill="none" stroke-linecap="round"/>`;
+  }).join('') + `</svg>`;
+}
+function tl(n, accentColor){
+  const days=['Today','Tmrw','Wed','Thu','Fri','Sat','Sun','Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  let c=''; for(let i=0;i<n;i++) c+=`<div class="tl ${i===0?'on':''}"><span class="tl-d">${days[i]}</span><span class="tl-n">${14+i}</span><span class="tl-bar" style="background:${accentColor}"></span></div>`;
+  return `<div class="tlwrap"><div class="tlrow">${c}</div></div>`;
+}
+const A = '#CE6D9E'; // late-luteal accent, dark-mode step (renders fine on light too)
+const checkSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>`;
+
+function guestCard({eyebrow, strip, label, sub, quote, sugg, foot}){
+  return `<div class="cell">
+    <div class="eyebrow">${eyebrow}</div>
+    ${strip||''}
+    <div class="phasecard" style="background:linear-gradient(168deg, ${A}2b, ${A}0f); color:${A}">
+      ${phaseRing(A)}
+      <div><div class="phaselabel" style="color:${A}">${label}</div>${sub?`<div class="phasesub">${sub}</div>`:''}</div>
+    </div>
+    <div class="card">
+      <p class="quote">${quote}</p>
+      <div class="sugg">${checkSvg}<span>${sugg}</span></div>
+    </div>
+    ${foot?`<div class="foot">${foot}</div>`:''}
+  </div>`;
+}
+
+const cells = [
+  guestCard({
+    eyebrow:'Partner · Between Us · 14 days ahead', strip:tl(14,A),
+    label:'Thin-skinned week', sub:'Late luteal (PMS) · day 24 of ~28',
+    quote:'Entering the week where I cry at dog food adverts and mean every word of it. Do not offer solutions. Do offer snacks. This is a weather system, not a personality change, and it clears by Thursday.',
+    sugg:'Chocolate, patience, and low expectations.',
+    foot:'Written by Hermometer in the tone Maria chose. This window stays open until 3 September.'
+  }),
+  guestCard({
+    eyebrow:'Close friend · Between Us · 5 days ahead', strip:tl(5,A),
+    label:'Thin-skinned week',
+    quote:'Entering the week where I cry at dog food adverts and mean every word of it. Do not offer solutions. Do offer snacks. This is a weather system, not a personality change, and it clears by Thursday.',
+    sugg:'Low expectations and no pressure to be fun.',
+    foot:'Written by Hermometer in the tone Maria chose.'
+  }),
+  guestCard({
+    eyebrow:'Family · Plain · today only',
+    label:'Thin-skinned week',
+    quote:"I'm in the week before my period. My energy is usually lower here and small things land harder than they should. Quiet plans are good. So is patience.",
+    sugg:'Advice is not wanted. Patience is.',
+    foot:'Written by Hermometer in the tone Maria chose.'
+  }),
+  guestCard({
+    eyebrow:'Someone else · Plain · today only',
+    label:'Thin-skinned week',
+    quote:"I'm in the week before my period. My energy is usually lower here and small things land harder than they should. Quiet plans are good. So is patience.",
+    sugg:'Patience costs you nothing this week.',
+    foot:'Written by Hermometer in the tone Maria chose.'
+  }),
+  guestCard({
+    eyebrow:'Curious · not reachable yet, pending advanced settings',
+    label:'Thin-skinned week', sub:'Late luteal (PMS) · day 24 of ~28',
+    quote:"Late luteal. Oestrogen and progesterone are both falling now, and that drop is what's behind the mood and energy dip. It isn't in my head, it's endocrine. Low demands help. So does sleep.",
+    sugg:'Whatever the relationship’s suggestion set carries for this phase.',
+    foot:'Content is written and complete — no invite currently defaults to this tone.'
+  })
+];
+document.getElementById('wrap').innerHTML = cells.join('') + `
+  <div class="cell"><div class="eyebrow">Edge state · window closed</div>
+    <div class="card"><h3>This window has closed</h3>
+      <p class="quote" style="font-size:15px">Maria will send a new link if she wants to.</p>
+      <p class="edge" style="margin-top:10px">Links stop after three cycles so the choice gets made again rather than assumed.</p>
+    </div></div>
+  <div class="cell"><div class="eyebrow">Edge state · stale, no read this week</div>
+    <div class="card"><h3>No read this week</h3>
+      <p class="quote" style="font-size:15px">Maria hasn't updated in a while, so I don't have a read on this week.</p>
+      <p class="edge" style="margin-top:10px">Nothing is wrong. The estimate just goes quiet rather than guessing.</p>
+    </div></div>`;
+</script>
+</body>
+</html>

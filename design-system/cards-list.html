@@ -1,0 +1,96 @@
+<!-- @dsCard group="Components" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cards, notices &amp; the people list</title>
+<style>
+:root{
+  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
+  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
+  --shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055);
+  --serif:ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
+    --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px rgba(255,241,228,.055);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Manrope',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--shell); color:var(--charcoal); padding:32px; max-width:460px}
+h2.sec{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px; color:var(--muted); margin:28px 0 12px}
+h2.sec:first-of-type{margin-top:0}
+p{font-size:15.5px; line-height:1.62; margin-bottom:10px}
+h3{font-family:var(--serif); font-size:20px; margin-bottom:4px; font-weight:600}
+.card{background:var(--card); border-radius:20px; padding:20px; box-shadow:var(--shadow); margin-bottom:12px}
+.notice{background:color-mix(in srgb, var(--card) 84%, #E39B1F); border-radius:14px; padding:14px; font-size:12.5px; line-height:1.6; margin-bottom:12px}
+.notice strong{font-weight:800}
+.person{display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line)}
+.person:last-child{border-bottom:none}
+.avatar{width:38px; height:38px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px; color:#fff}
+.person .meta{flex:1; min-width:0}
+.person .nm{font-size:14.5px; font-weight:700}
+.person .dt{font-size:11.5px; color:var(--muted); margin-top:1px}
+.badge{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; padding:3px 7px; border-radius:6px; background:var(--line); color:var(--muted)}
+.badge.warn{background:color-mix(in srgb, var(--card) 78%, #AE2F4E); color:var(--accent)}
+.pactions{display:flex; flex-direction:column; align-items:flex-end; gap:2px; flex:none; margin-left:8px}
+.pactions .linkbtn{padding:0; min-height:0; font-size:12.5px; background:none; border:none; color:var(--muted); text-decoration:underline; cursor:pointer; font-family:inherit}
+.pactions .linkbtn.danger{color:var(--accent)}
+.lab{font-size:11px; color:var(--muted); margin-top:-2px; margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<h2 class="sec">Card — the base container</h2>
+<div class="card">
+  <h3>Before you start, four things.</h3>
+  <p style="margin-top:8px; margin-bottom:0">This is yours. Your dates stay on your phone. Nothing is uploaded, and there is no account.</p>
+</div>
+<div class="lab">20px radius, warm off-white — never pure #FFF, which on cream reads as a medical form</div>
+
+<h2 class="sec">Notice — amber, informational not alarming</h2>
+<div class="notice"><strong>Anyone with the link can open it.</strong> Treat it like a house key. Send it directly to the person you mean, and revoke it if that changes.</div>
+<div class="lab">used for consent-relevant facts the owner must not skim past</div>
+
+<h2 class="sec">People list — one row per invite</h2>
+<div class="card">
+  <div class="person">
+    <div class="avatar" style="background:#AE2F4E">A</div>
+    <div class="meta">
+      <div class="nm">Alex <span class="badge">Partner</span></div>
+      <div class="dt">Between Us · 14 days ahead · expires in 41 days</div>
+    </div>
+    <div class="pactions">
+      <button class="linkbtn">Preview</button>
+      <button class="linkbtn danger">Revoke</button>
+    </div>
+  </div>
+  <div class="person">
+    <div class="avatar" style="background:#5FAF50">S</div>
+    <div class="meta">
+      <div class="nm">Sam <span class="badge">Close friend</span></div>
+      <div class="dt">Between Us · 5 days ahead · expires in 12 days</div>
+    </div>
+    <div class="pactions">
+      <button class="linkbtn">Preview</button>
+      <button class="linkbtn danger">Revoke</button>
+    </div>
+  </div>
+  <div class="person">
+    <div class="avatar" style="background:#8D5FD6">M</div>
+    <div class="meta">
+      <div class="nm">Mum <span class="badge warn">Expiring soon</span></div>
+      <div class="dt">Plain · today only · expires in 2 days</div>
+    </div>
+    <div class="pactions">
+      <button class="linkbtn">Preview</button>
+      <button class="linkbtn danger">Revoke</button>
+    </div>
+  </div>
+</div>
+<div class="lab">badge.warn flags an expiring link without a modal — worth checking this is the only warm-colour badge state, so it doesn't compete with the notice above</div>
+
+</body>
+</html>

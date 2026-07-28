@@ -1,0 +1,113 @@
+<!-- @dsCard group="Foundations" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Foundations — palette, type, spacing</title>
+<style>
+:root{
+  --cream:#FBF7F1; --charcoal:#2A2523; --muted:#6F635B; --line:#EDE3D6;
+  --card:#FFFCF7; --accent:#AE2F4E; --shell:#E7E1D8; --on-ink:#FFFBF6;
+  --shadow:0 1px 2px rgba(64,44,32,.05), 0 0 0 1px rgba(64,44,32,.055);
+  --serif:ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  --sans:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --cream:#1B1817; --charcoal:#F2EBE3; --muted:#A2968C; --line:#332E2A;
+    --card:#252120; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px rgba(255,241,228,.055);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans); background:var(--shell); color:var(--charcoal); padding:32px; -webkit-font-smoothing:antialiased}
+h1{font-family:var(--serif); font-size:26px; margin-bottom:4px}
+.lede{color:var(--muted); font-size:13.5px; margin-bottom:28px; max-width:640px; line-height:1.6}
+h2.sec{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px; color:var(--muted); margin:32px 0 14px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px}
+.swatch{border-radius:14px; padding:14px; box-shadow:var(--shadow); background:var(--card)}
+.chip-color{height:56px; border-radius:9px; margin-bottom:10px}
+.swatch .nm{font-size:13px; font-weight:800}
+.swatch .hex{font-size:11px; color:var(--muted); font-family:ui-monospace,Menlo,monospace; margin-top:2px}
+.swatch .soft{font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.4}
+.neutrals{display:flex; gap:12px; flex-wrap:wrap}
+.neutrals .swatch{width:120px}
+.type-row{background:var(--card); border-radius:14px; padding:20px; box-shadow:var(--shadow); margin-bottom:10px}
+.spec{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:8px; font-weight:700}
+h1.demo{font-family:var(--serif); font-size:31px; font-weight:600; letter-spacing:-.5px; line-height:1.18}
+h2.demo{font-family:var(--serif); font-size:23px; font-weight:600; letter-spacing:-.2px}
+h3.demo{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px; color:var(--muted)}
+p.demo{font-size:15.5px; line-height:1.62}
+.small.demo{font-size:13.5px; color:var(--muted)}
+.tiny.demo{font-size:12px; color:var(--muted)}
+.quote.demo{font-family:var(--serif); font-size:19.5px; line-height:1.5; font-weight:400; letter-spacing:-.15px}
+.space{display:flex; align-items:flex-end; gap:16px; margin-top:14px}
+.space .bar{background:var(--accent); border-radius:4px 4px 0 0}
+.space .lab{font-size:10px; color:var(--muted); text-align:center; margin-top:6px}
+</style>
+</head>
+<body>
+<h1>Foundations</h1>
+<p class="lede">Tokens pulled directly from <code>Deliverables/v2/index.html</code> and <code>content.js</code> — not redrawn. Palette and type were already validated (dataviz six-checks, both light/dark surfaces) — treat this page as the reference to check new screens against, not a place to freehand new colours.</p>
+
+<h2 class="sec">Neutrals — light / dark</h2>
+<div class="neutrals">
+  <div class="swatch"><div class="chip-color" style="background:#FBF7F1"></div><div class="nm">cream</div><div class="hex">#FBF7F1 / #1B1817</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#2A2523"></div><div class="nm">charcoal</div><div class="hex">#2A2523 / #F2EBE3</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#6F635B"></div><div class="nm">muted</div><div class="hex">#6F635B / #A2968C</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#EDE3D6"></div><div class="nm">line</div><div class="hex">#EDE3D6 / #332E2A</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#FFFCF7; box-shadow:inset 0 0 0 1px #EDE3D6"></div><div class="nm">card</div><div class="hex">#FFFCF7 / #252120</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#AE2F4E"></div><div class="nm">accent</div><div class="hex">#AE2F4E / #E36279</div></div>
+</div>
+
+<h2 class="sec">Phase palette — seven phases, one colour each</h2>
+<div class="grid">
+  <div class="swatch"><div class="chip-color" style="background:#AE2F4E"></div><div class="nm">Menstruation</div><div class="hex">#AE2F4E · dark #E36279</div><div class="soft">"Running on low"</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#5FAF50"></div><div class="nm">Follicular</div><div class="hex">#5FAF50 · dark #3D9A38</div><div class="soft">"Coming back up"</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#1C7CB8"></div><div class="nm">Late follicular</div><div class="hex">#1C7CB8 · dark #4193D2</div><div class="soft">"Building"</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#E39B1F"></div><div class="nm">Ovulation</div><div class="hex">#E39B1F · dark #C08A1E</div><div class="soft">"Full tank"</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#8D5FD6"></div><div class="nm">Early luteal</div><div class="hex">#8D5FD6 · dark #9A72E4</div><div class="soft">"Steady"</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#A8631F"></div><div class="nm">Mid luteal</div><div class="hex">#A8631F · dark #A55D1E</div><div class="soft">"Winding down"</div></div>
+  <div class="swatch"><div class="chip-color" style="background:#EE8CBE"></div><div class="nm">Late luteal (PMS)</div><div class="hex">#EE8CBE · dark #CE6D9E</div><div class="soft">"Thin-skinned week"</div></div>
+</div>
+
+<h2 class="sec">Type scale — serif carries her voice, sans carries the app's</h2>
+<div class="type-row">
+  <h1 class="demo">Hermometer</h1>
+  <div class="spec">h1 · serif 31px/600 · welcome, brand moments</div>
+</div>
+<div class="type-row">
+  <h2 class="demo">Before you start, four things.</h2>
+  <div class="spec">h2 · serif 23px/600 · card headings, screen titles</div>
+</div>
+<div class="type-row">
+  <h3 class="demo">Maria says</h3>
+  <div class="spec">h3 · sans 10.5px/800 · uppercase eyebrow labels</div>
+</div>
+<div class="type-row">
+  <p class="quote demo">"Entering the week where I cry at dog food adverts and mean every word of it."</p>
+  <div class="spec">.quote · serif 19.5px/400 · the one place the app is allowed to sound like writing</div>
+</div>
+<div class="type-row">
+  <p class="demo" style="margin-bottom:0">Body copy is ink, not grey — the thing that most reads as warm rather than clinical.</p>
+  <div class="spec">p · sans 15.5px/1.62</div>
+</div>
+<div class="type-row">
+  <p class="small demo" style="margin-bottom:6px">Small — secondary copy, helper text under a field.</p>
+  <p class="tiny demo" style="margin-bottom:0">Tiny — footnotes, attribution, expiry lines.</p>
+  <div class="spec">.small 13.5px · .tiny 12px, both var(--muted)</div>
+</div>
+
+<h2 class="sec">Spacing &amp; radius</h2>
+<div class="type-row">
+  <div class="space">
+    <div><div class="bar" style="width:32px;height:8px"></div><div class="lab">8</div></div>
+    <div><div class="bar" style="width:32px;height:14px"></div><div class="lab">14</div></div>
+    <div><div class="bar" style="width:32px;height:16px"></div><div class="lab">16</div></div>
+    <div><div class="bar" style="width:32px;height:20px"></div><div class="lab">20</div></div>
+    <div><div class="bar" style="width:32px;height:24px"></div><div class="lab">24 · screen padding</div></div>
+  </div>
+  <div class="spec" style="margin-top:16px">Radius: chip/input 12px · button 14px · card 20px · phase card 24px · phone shell 34px</div>
+</div>
+</body>
+</html>
