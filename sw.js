@@ -4,7 +4,7 @@
    the URL fragment for a guest, and a fragment is never sent to a server. So a
    cached shell plus a link is a complete working app on a dead connection. */
 
-const CACHE = 'hermometer-v2-1';
+const CACHE = 'hermometer-v2-2';
 const SHELL = ['./', './index.html', './content.js', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', e => {
