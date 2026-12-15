@@ -5,16 +5,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Design system — Hermometer</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Fraunces'; font-style:normal; font-weight:400 700; font-display:swap;
+  src:url(../fraunces-latin.woff2) format('woff2'), url(../v2/fraunces-latin.woff2) format('woff2')}
+@font-face{font-family:'Manrope'; font-style:normal; font-weight:500 800; font-display:swap;
+  src:url(../manrope-latin.woff2) format('woff2'), url(../v2/manrope-latin.woff2) format('woff2')}
+
 :root{
-  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#8A7C71; --line:rgba(42,37,35,.1);
+  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#6F635A; --line:rgba(42,37,35,.1);
   --card:#FFFFFF; --card-alt:#FBF3E7; --accent:#AE2F4E;
   --chip-off:rgba(42,37,35,.05); --chip-border:rgba(42,37,35,.12);
   --shadow:0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line);
-  --grad-accent:linear-gradient(135deg,#E36279,#AE2F4E);
+  --grad-accent:linear-gradient(135deg,#C4405C,#AE2F4E);
   --grad-amber:linear-gradient(135deg,#F4B94A,#E39B1F);
   --serif:'Fraunces',ui-serif,'New York','Iowan Old Style',Palatino,Georgia,serif;
   --sans:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;
@@ -22,14 +24,12 @@
 @media (prefers-color-scheme: dark){ :root{ --cream:#1B1817; --charcoal:#FBF7F1; --muted:#9C9088; --line:rgba(251,247,241,.12); --card:#252120; --card-alt:#2A2523; --accent:#E36279; --chip-off:rgba(251,247,241,.08); --chip-border:rgba(251,247,241,.16); --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px var(--line); } }
 :root[data-theme="dark"]{ --cream:#1B1817; --charcoal:#FBF7F1; --muted:#9C9088; --line:rgba(251,247,241,.12); --card:#252120; --card-alt:#2A2523; --accent:#E36279; --chip-off:rgba(251,247,241,.08); --chip-border:rgba(251,247,241,.16); --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px var(--line); }
 :root[data-theme="light"]{
-  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#8A7C71; --line:rgba(42,37,35,.1);
+  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#6F635A; --line:rgba(42,37,35,.1);
   --card:#FFFFFF; --card-alt:#FBF3E7;
   --chip-off:rgba(42,37,35,.05); --chip-border:rgba(42,37,35,.12);
   --shadow:0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line);
 }
 
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:var(--sans); background:var(--cream); color:var(--charcoal);
   padding:40px 32px 72px; -webkit-font-smoothing:antialiased; line-height:1.5}
@@ -50,8 +50,6 @@ h2.sec{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spaci
 .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
 .stack{display:grid; gap:12px}
 .pbadge{display:inline-flex; align-items:center; justify-content:center; flex:none}
-.pbadge.spin{animation:spin-slow 14s linear infinite}
-.pbadge.float{animation:float 3.6s ease-in-out infinite}
 .spec{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;
   font-weight:700; margin-top:9px}
 .note{font-size:12.5px; color:var(--muted); line-height:1.6; margin-top:10px}
@@ -70,7 +68,7 @@ a{color:var(--accent)}
     </div>
     <button class="themebtn" onclick="flip()"><span id="tl">dark</span><span class="dot"></span></button>
   </div>
-  <h2 class="sec">Foundations</h2><div class="stack"><a class="card" href="foundations.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Foundations</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Ground, surfaces and ink, the seven phase gradients with their icons, and the type scale.</div></a></div><h2 class="sec">Components</h2><div class="stack"><a class="card" href="buttons-chips.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Buttons &amp; chips</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Pills throughout: accent, neutral, ghost and text buttons; selection chips; tabs.</div></a><a class="card" href="cards-list.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Cards &amp; people list</div><div style="font-size:13px;color:var(--muted);line-height:1.5">The card surface, the amber notice, the people rows and the empty state.</div></a><a class="card" href="phase-icons-timeline.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Phase icons &amp; timeline</div><div style="font-size:13px;color:var(--muted);line-height:1.5">The seven badges that replaced the arc ring, and the forward strip at 14, 5 and none.</div></a></div><h2 class="sec">Screens</h2><div class="stack"><a class="card" href="guest-card.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Guest card</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Every tone and relationship at one phase, plus the closed and stale states.</div></a><a class="card" href="invite-flow.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Invite flow</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Choosing who someone is, the live preview, and the link screen.</div></a><a class="card" href="advanced-settings.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Advanced settings</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Per-relationship voice, horizon and detail.</div></a></div><div class="card" style="margin-top:34px"><p class="note" style="margin:0">These pages are generated by <code>build.py</code> from <code>v2/content.js</code> and <code>v2/index.html</code>. They cannot drift from the app, but they are still a reference and not a source: changing a token here does nothing until it is changed in the app and these are regenerated.</p></div>
+  <h2 class="sec">Foundations</h2><div class="stack"><a class="card" href="foundations.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Foundations</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Ground, surfaces and ink, the four phase gradients with their icons, and the type scale.</div></a></div><h2 class="sec">Components</h2><div class="stack"><a class="card" href="buttons-chips.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Buttons &amp; chips</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Pills throughout: accent, neutral, ghost and text buttons; selection chips; tabs.</div></a><a class="card" href="cards-list.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Cards &amp; people list</div><div style="font-size:13px;color:var(--muted);line-height:1.5">The card surface, the amber notice, the people rows and the empty state.</div></a><a class="card" href="phase-icons-timeline.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Phase icons &amp; timeline</div><div style="font-size:13px;color:var(--muted);line-height:1.5">The four badges, and the forward strip at 14, 5 and none.</div></a></div><h2 class="sec">Screens</h2><div class="stack"><a class="card" href="guest-card.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Guest card</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Each relationship at one phase, plus her own words, a run-out link and a broken one.</div></a><a class="card" href="invite-flow.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Invite flow</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Choosing who someone is, the live preview, and the link screen.</div></a><a class="card" href="advanced-settings.html" style="display:block;text-decoration:none;color:inherit"><div style="font-size:15.5px;font-weight:700;margin-bottom:3px">Sharing defaults</div><div style="font-size:13px;color:var(--muted);line-height:1.5">Per-relationship voice, horizon and detail.</div></a></div><div class="card" style="margin-top:34px"><p class="note" style="margin:0">These pages are generated by <code>build.py</code> from <code>v2/content.js</code> and <code>v2/index.html</code>. They cannot drift from the app, but they are still a reference and not a source: changing a token here does nothing until it is changed in the app and these are regenerated.</p></div>
   <p class="note" style="margin-top:40px"><a href="./">All cards</a> · generated from
   <code>v2/content.js</code> and <code>v2/index.html</code> by <code>build.py</code>.
   Edit the app, then regenerate — not the other way round.</p>

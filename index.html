@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#FBF7F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#F6EEE3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1817" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,23 +13,38 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<!-- What a messenger shows when a link is sent. The fragment never reaches the
+     crawler, so this cannot name anyone: it is the same for every link. -->
+<meta name="description" content="A note on where someone is this week and what would help. Opens in your browser, nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hermometer">
+<meta property="og:title" content="Someone opened a window for you">
+<meta property="og:description" content="A note on where they are this week and what would help. Opens in your browser, nothing to install.">
+<meta name="twitter:card" content="summary">
+<link rel="preload" href="manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Both faces are served from this folder. A font CDN would see every owner and
+   every guest open the page, which the guest screen says does not happen. Latin
+   subset only; anything outside it falls through to the platform face. */
+@font-face{font-family:'Fraunces'; font-style:normal; font-weight:400 700; font-display:swap;
+  src:url(fraunces-latin.woff2) format('woff2')}
+@font-face{font-family:'Manrope'; font-style:normal; font-weight:500 800; font-display:swap;
+  src:url(manrope-latin.woff2) format('woff2')}
 /* Flashier direction. Cards go back to white, but the ground moved down to a
    deeper toasted cream, so white now reads as lift rather than as a medical form.
    Hairlines and chip fills are alpha over the ground rather than fixed hexes, so
    they hold at both ends without a second set of values.
    Dark is a separately selected set, never an automatic flip. */
 :root{
-  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#8A7C71; --line:rgba(42,37,35,.1);
+  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#6F635A; --line:rgba(42,37,35,.1);
   --card:#FFFFFF; --card-alt:#FBF3E7; --accent:#AE2F4E; --shell:#E4D8C6; --on-ink:#F6EEE3;
   --chip-off:rgba(42,37,35,.05); --chip-border:rgba(42,37,35,.12);
   --shadow:0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line);
   --raise:0 16px 40px -14px rgba(0,0,0,.28), 0 0 0 1px var(--line);
   --lift:0 12px 36px rgba(48,32,22,.16);
-  --grad-accent:linear-gradient(135deg,#E36279,#AE2F4E);
+  --grad-accent:linear-gradient(135deg,#C4405C,#AE2F4E);
+  --tl-dim:.55;
   --grad-amber:linear-gradient(135deg,#F4B94A,#E39B1F);
   --serif:'Fraunces',ui-serif,'New York','Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
   --sans:'Manrope',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;
@@ -41,12 +56,12 @@
     --chip-off:rgba(251,247,241,.08); --chip-border:rgba(251,247,241,.16);
     --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px var(--line);
     --raise:0 20px 50px -18px rgba(0,0,0,.35), 0 0 0 1px var(--line);
-    --lift:0 12px 36px rgba(0,0,0,.5);
+    --lift:0 12px 36px rgba(0,0,0,.5); --tl-dim:.78;
   }
 }
 /* An explicit theme choice has to beat the OS preference in both directions. */
 :root[data-theme="light"]{
-  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#8A7C71; --line:rgba(42,37,35,.1);
+  --cream:#F6EEE3; --charcoal:#2A2523; --muted:#6F635A; --line:rgba(42,37,35,.1);
   --card:#FFFFFF; --card-alt:#FBF3E7; --accent:#AE2F4E; --shell:#E4D8C6; --on-ink:#F6EEE3;
   --chip-off:rgba(42,37,35,.05); --chip-border:rgba(42,37,35,.12);
   --shadow:0 1px 2px rgba(0,0,0,.06), 0 0 0 1px var(--line);
@@ -57,15 +72,11 @@
   --card:#252120; --card-alt:#2A2523; --accent:#E36279; --shell:#0A0807; --on-ink:#1B1817;
   --chip-off:rgba(251,247,241,.08); --chip-border:rgba(251,247,241,.16);
   --shadow:0 1px 2px rgba(0,0,0,.3), 0 0 0 1px var(--line);
-  --raise:0 20px 50px -18px rgba(0,0,0,.35), 0 0 0 1px var(--line);
+  --raise:0 20px 50px -18px rgba(0,0,0,.35), 0 0 0 1px var(--line); --tl-dim:.78;
 }
+:root[data-theme="light"]{ --tl-dim:.55 }
 
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes spin-slow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 *{box-sizing:border-box;margin:0;padding:0}
-/* Manrope first so a local install still wins; otherwise the platform face, which on
-   iOS is SF Pro and is the right voice for a phone anyway. No webfont URL: the
-   artifact CSP blocks font CDNs and the failure is a silent fallback. */
 html{height:100%; -webkit-text-size-adjust:100%}
 body{
   font-family:var(--sans);
@@ -100,6 +111,9 @@ body{
     border-radius:34px;
     box-shadow:var(--lift), 0 0 0 9px #161413, 0 0 0 10px rgba(255,255,255,.06)}
   .screen{padding:28px 24px 32px}
+  /* A guest on a laptop gets a page, not a picture of a phone. */
+  body.guest .phone{width:430px; height:auto; min-height:calc(100vh - 40px); max-height:none;
+    border-radius:28px; box-shadow:var(--lift)}
 }
 .screen::-webkit-scrollbar{width:6px}
 .screen::-webkit-scrollbar-thumb{background:var(--chip-border); border-radius:3px}
@@ -112,12 +126,12 @@ h1{font-family:var(--serif); font-size:31px; font-weight:600; letter-spacing:-.5
   line-height:1.18; text-wrap:balance}
 h2{font-family:var(--serif); font-size:23px; font-weight:600; letter-spacing:-.2px;
   margin-bottom:6px; text-wrap:balance}
-h3{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px;
+h3{font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:1.3px;
   color:var(--muted); margin-bottom:10px}
 /* Body copy is ink, not grey. Grey body text was most of what read as cold. */
 p{font-size:15.5px; line-height:1.62; color:var(--charcoal); margin-bottom:14px}
 .small{font-size:13.5px; color:var(--muted); line-height:1.55}
-.tiny{font-size:12px; color:var(--muted); line-height:1.55}
+.tiny{font-size:12.5px; color:var(--muted); line-height:1.55}
 .spacer{flex:1; min-height:16px}
 
 .brand{display:flex; align-items:center; gap:9px; margin-bottom:4px}
@@ -196,25 +210,46 @@ input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)
 .phasecard{border-radius:28px; padding:26px 20px 22px; margin-bottom:14px; text-align:center;
   display:flex; flex-direction:column; align-items:center; gap:13px; position:relative;
   background:linear-gradient(155deg, var(--card-alt), var(--cream)); box-shadow:var(--shadow)}
+/* The phase name is ink. Colour stays in the badge: as text, three of the old
+   phase colours measured about 2:1 on this ground. */
 .phaselabel{font-family:var(--serif); font-size:26px; font-weight:600; letter-spacing:-.4px;
-  margin-bottom:3px; line-height:1.16}
-.phasesub{font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
+  margin-bottom:3px; line-height:1.16; color:var(--charcoal)}
+.phasesub{font-size:11.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
 
 /* Gradient badge, white stroke icon, drop shadow in the badge's own darker stop.
    The icon is what makes phase legible without relying on colour, which matters
    more here than it did with the ring. */
 .pbadge{flex:none; display:flex; align-items:center; justify-content:center}
 .pbadge svg{display:block}
-.pbadge.spin{animation:spin-slow 14s linear infinite}
-.pbadge.float{animation:float 3.6s ease-in-out infinite}
 
 /* Her line, and the one place the page is allowed to feel like writing rather than
    interface. Serif, generous, and the largest thing on the card. */
 .quote{font-family:var(--serif); font-size:19.5px; line-height:1.5; font-weight:400;
   color:var(--charcoal); margin-bottom:0; letter-spacing:-.15px; text-wrap:pretty}
-.sugg{margin-top:16px; padding-top:15px; border-top:1px solid var(--line); font-size:14px;
-  line-height:1.55; color:var(--muted); display:flex; gap:10px}
-.sugg svg{width:15px; height:15px; flex:none; margin-top:3px; color:var(--accent)}
+/* What she asks for. It is the point of the card, so it is ink at reading size
+   under its own label, not a grey caption with a tick. */
+.ask{margin-top:16px; padding-top:14px; border-top:1px solid var(--line)}
+.ask .askl{display:block; font-size:11.5px; font-weight:800; text-transform:uppercase;
+  letter-spacing:1.1px; color:var(--muted); margin-bottom:5px}
+.ask .askt{font-size:15.5px; line-height:1.55; color:var(--charcoal)}
+
+/* Your lines: one row per line, a switch on the right. */
+.lrow{display:flex; gap:12px; align-items:flex-start; padding:13px 0; border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:none}
+.lrow .lt{flex:1; min-width:0; font-family:var(--serif); font-size:15.5px; line-height:1.5}
+.lrow.asks .lt{font-family:var(--sans); font-size:14.5px}
+.lrow.off .lt{color:var(--muted); text-decoration:line-through}
+.lrow .tag{display:block; font-family:var(--sans); font-size:11.5px; font-weight:700; color:var(--muted);
+  margin-top:4px; text-decoration:none}
+.sw{flex:none; width:50px; height:44px; background:none; padding:8px 0; display:flex; align-items:center}
+.sw i{display:block; width:50px; height:28px; border-radius:99px; background:var(--chip-off);
+  box-shadow:inset 0 0 0 1.5px var(--chip-border); position:relative; transition:background .14s}
+.sw i:after{content:''; position:absolute; top:4px; left:4px; width:20px; height:20px; border-radius:50%;
+  background:var(--muted); transition:transform .14s, background .14s}
+.sw[aria-checked="true"] i{background:var(--grad-accent); box-shadow:none}
+.sw[aria-checked="true"] i:after{transform:translateX(22px); background:#fff}
+.chips.col{flex-direction:column}
+.chips.col .chip{width:100%; text-align:left; border-radius:16px; padding:13px 16px}
 
 .person{display:flex; align-items:center; gap:12px; padding:13px 0; border-bottom:1px solid var(--line)}
 .person:last-child{border-bottom:none}
@@ -222,13 +257,13 @@ input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)
   justify-content:center; font-weight:800; font-size:14px; color:#fff}
 .person .meta{flex:1; min-width:0}
 .person .nm{font-size:14.5px; font-weight:700}
-.person .dt{font-size:11.5px; color:var(--muted); margin-top:1px}
-.badge{font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.5px;
+.person .dt{font-size:12.5px; color:var(--muted); margin-top:1px}
+.badge{font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px;
   padding:4px 9px; border-radius:99px; background:var(--chip-off); color:var(--muted)}
 .badge.warn{background:var(--grad-amber); color:#3A2A08}
 
 .pactions{display:flex; flex-direction:column; align-items:flex-end; gap:0; flex:none; margin-left:8px}
-.pactions .linkbtn{padding:5px 0; min-height:0; font-size:12.5px}
+.pactions .linkbtn{padding:11px 0 11px 10px; min-height:44px; font-size:13.5px}
 
 .empty{text-align:center; padding:34px 10px; color:var(--muted); font-size:14px; line-height:1.6}
 
@@ -249,14 +284,15 @@ input:focus,select:focus,textarea:focus{outline:none; border-color:var(--accent)
 .tlrow::-webkit-scrollbar{height:4px}
 .tlrow::-webkit-scrollbar-thumb{background:var(--chip-border); border-radius:2px}
 /* Days are now icon badges rather than colour bands, so a phase change reads as a
-   change of shape and not only of hue. Unselected days sit back at 55% rather than
-   changing colour, which keeps the run of days legible as one strip. */
+   change of shape and not only of hue. Unselected days sit back rather than
+   changing colour, which keeps the run of days legible as one strip. They sit back
+   less on the dark ground, where 55% pulled the badges toward black. */
 .tl{flex:none; width:52px; min-height:46px; padding:4px 0; background:none; scroll-snap-align:start;
   display:flex; flex-direction:column; align-items:center; gap:6px;
-  transition:transform .14s, opacity .14s; opacity:.55}
+  transition:transform .14s, opacity .14s; opacity:var(--tl-dim)}
 .tl.on{transform:translateY(-3px); opacity:1}
 .tl-lab{display:flex; flex-direction:column; align-items:center; gap:1px}
-.tl-d{font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted)}
+.tl-d{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; color:var(--muted)}
 .tl-n{font-size:13px; font-weight:800; line-height:1; color:var(--muted); transition:color .14s}
 .tl.on .tl-d, .tl.on .tl-n{color:var(--charcoal); font-weight:800}
 .dayhead{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.6px;
@@ -267,8 +303,8 @@ hr{border:none; border-top:1px solid var(--line); margin:18px 0}
   background:var(--charcoal); color:var(--on-ink); padding:11px 18px; border-radius:11px; font-size:13px;
   font-weight:600; transition:transform .25s; z-index:20; white-space:nowrap}
 .toast.on{transform:translateX(-50%) translateY(0)}
-.art{display:flex; justify-content:center; margin:22px 0 26px}
-.art svg{width:168px}
+.art{display:flex; justify-content:center; margin:12px 0 16px}
+.art svg{width:104px}
 ul.plainlist{list-style:none; margin-bottom:14px}
 ul.plainlist li{font-size:14px; line-height:1.55; color:var(--muted); padding-left:16px; position:relative; margin-bottom:8px}
 ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px; height:5px;
@@ -281,12 +317,10 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition-duration:.01ms !important}
-  /* The phase badges loop forever, so shortening the duration would spin them
-     thousands of times a second rather than stopping them. They have to be turned
-     off outright. */
   *,*::before,*::after{animation:none !important}
   .toast{transition:none}
 }
+.hchart .ax{stroke:var(--chip-border)} .hchart .now{stroke:var(--charcoal)} .hchart text{fill:var(--muted)}
 </style>
 </head>
 <body>
@@ -303,9 +337,9 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
     </div>
     <h1>The people close to you are guessing.</h1>
     <p style="margin-top:12px">Some weeks you want company, some weeks you want the room, and nobody can tell which is which from the outside. Saying it out loud every month gets old.</p>
-    <p>So let them read it instead. You choose who gets a window, how far ahead it goes, and what it sounds like.</p>
-    <p>Your sister gets the jokes. Your mother gets the short version. Your boyfriend gets a fighting chance.</p>
-    <p class="small">Your dates stay on this phone. There's no account and nothing to sign up for, just a link you hand to someone and take back whenever you want.</p>
+    <p>So let them read it instead. Your partner gets the next two weeks. Your best friend gets the next few days. Your mother gets today.</p>
+    <p>Every word is in your voice, and you can change any of them.</p>
+    <p class="small">Your dates stay on this phone. There's no account, just a link you hand to someone. It runs out by itself when your next period is due, unless you send a new one.</p>
     <div class="spacer"></div>
     <button class="btn" onclick="openDisclaimer('welcome')">Let's set it up</button>
   </div>
@@ -321,7 +355,7 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
     <h2>Two honest things.</h2>
     <div class="card">
       <h3>It's a prediction, not a fact</h3>
-      <p style="margin:0">Hermometer averages the dates you give it. Cycles move, and stress, travel, illness and medication move them further. Some days it will be wrong, and it'll say so when it isn't confident.</p>
+      <p style="margin:0">Hermometer averages the dates you give it. Cycles move, and stress, travel, illness and medication move them further. Some days it will be wrong. When your next period is due it stops, and waits for you to log it.</p>
     </div>
     <div class="card">
       <h3>It isn't medical</h3>
@@ -342,34 +376,17 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
     </div>
 
     <div class="field">
-      <label>Where should your dates come from?</label>
-      <div class="chips" id="f-src">
-        <button class="chip" data-v="health" onclick="pickSrc(this)">Apple Health</button>
-        <button class="chip on" data-v="manual" onclick="pickSrc(this)">I'll type it in</button>
+      <label>Which of these fits right now?</label>
+      <div class="chips col" id="f-mode"></div>
+      <p class="tiny" style="margin-top:9px" id="mode-note"></p>
+    </div>
+
+    <div id="f-dates">
+      <div class="field">
+        <label for="f-lmp">First day of your last period</label>
+        <input type="date" id="f-lmp">
+        <p class="tiny" style="margin-top:9px">One date is enough to start. Add older ones in Settings and the estimate sharpens: three cycles is enough to stop assuming 28 days. Import from Apple Health comes with the iPhone app.</p>
       </div>
-      <p class="tiny" style="margin-top:9px" id="src-note">One date is enough to start. You can add older ones later and the estimate sharpens.</p>
-    </div>
-
-    <div class="notice" id="health-note" style="display:none">
-      <strong>Health needs the iPhone app.</strong> A web page can't read HealthKit, so import arrives with the real app. If you already track with Flo, Clue, or the built-in cycle tracking, your dates are in Health and will come across then. For now, type the last one.
-    </div>
-
-    <div class="field">
-      <label for="f-lmp">First day of your last period</label>
-      <input type="date" id="f-lmp">
-    </div>
-
-    <div class="field">
-      <label>Is your cycle usually predictable?</label>
-      <div class="chips" id="f-pred">
-        <button class="chip on" data-v="1" onclick="pickPred(this)">Fairly predictable</button>
-        <button class="chip" data-v="0" onclick="pickPred(this)">Not really</button>
-      </div>
-      <p class="tiny" style="margin-top:9px" id="pred-note">Hermometer will estimate your phases and improve as you log more periods.</p>
-    </div>
-
-    <div class="notice">
-      <strong>Later:</strong> add your previous period dates in Settings and the estimate gets sharper. Three cycles is enough to stop guessing at 28 days.
     </div>
 
     <div class="spacer"></div>
@@ -391,50 +408,71 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
     <!-- TODAY -->
     <div id="p-today">
       <div id="today-body"></div>
-      <h3 style="margin-top:22px">How each tone reads today</h3>
       <div id="tone-preview"></div>
-      <button class="btn ghost sm" style="margin-top:6px" onclick="logPeriod()">My period started today</button>
+      <div id="log-box"></div>
     </div>
 
     <!-- PEOPLE -->
     <div id="p-people" style="display:none">
       <button class="btn accent" onclick="newInvite()">Invite someone</button>
-      <h3 style="margin-top:22px">Who can see you</h3>
+      <h3 style="margin-top:22px">Who holds a link</h3>
       <div class="card" id="people-list"></div>
-      <p class="tiny">Revoking stops the link updating. It cannot erase what someone has already seen.</p>
+      <div id="people-fresh"></div>
+      <p class="tiny">Removing someone takes them off this list. A link already sent keeps working until it runs out, and nothing can erase what someone has seen.</p>
     </div>
 
     <!-- SETTINGS -->
     <div id="p-set" style="display:none">
-      <div class="card">
+      <div class="card" id="set-cycle">
         <h3>Your cycle</h3>
         <div id="set-stats"></div>
       </div>
-      <div class="card">
+      <div class="card" id="set-past">
         <h3>Add a past period</h3>
         <p class="small" style="margin-bottom:10px">Each one you add sharpens the estimate.</p>
         <div class="daterow">
-          <input type="date" id="f-past">
+          <input type="date" id="f-past" aria-label="First day of a past period">
           <button class="btn sm" onclick="addPast()">Add</button>
         </div>
         <div id="past-list" style="margin-top:12px"></div>
       </div>
       <div class="card">
-        <h3>Predictability</h3>
-        <div class="chips" id="set-pred"></div>
-        <p class="tiny" style="margin-top:9px">When your cycle isn't predictable, guests only see what you write yourself. No estimates.</p>
+        <h3>What fits right now</h3>
+        <div class="chips col" id="set-mode"></div>
+        <p class="tiny" style="margin-top:9px" id="set-mode-note"></p>
       </div>
       <div class="card">
-        <h3>What each relationship grants</h3>
-        <p class="small" style="margin-bottom:12px">Change the voice, how far ahead people can look, and whether they see your cycle day and the hormone graph.</p>
-        <button class="btn ghost sm" onclick="renderAdvanced(); go('s-advanced')">Advanced sharing settings</button>
+        <h3>Your lines</h3>
+        <p class="small" style="margin-bottom:12px">Read every line that can be sent in your name. Switch off the ones that aren't you, and add your own.</p>
+        <button class="btn ghost sm" onclick="openLines()">Open your lines</button>
+      </div>
+      <div class="card">
+        <h3>What each relationship starts with</h3>
+        <p class="small" style="margin-bottom:12px">The voice, how far ahead people can look, and whether they see your cycle day and the hormone graph.</p>
+        <button class="btn ghost sm" onclick="renderAdvanced(); go('s-advanced')">Sharing defaults</button>
       </div>
       <button class="linkbtn" onclick="openDisclaimer('settings')">Read the disclaimer again</button><br>
       <button class="linkbtn danger" onclick="askReset()">Delete everything and start over</button>
     </div>
   </div>
 
-  <!-- ============ OWNER: ADVANCED SHARING ============ -->
+  <!-- ============ OWNER: YOUR LINES ============ -->
+  <div class="screen" id="s-lines">
+    <div class="topbar">
+      <button class="back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Back</span>
+      </button>
+    </div>
+    <h2>Your lines</h2>
+    <p class="small" style="margin-bottom:16px">These are the words that go out in your name. Nobody sees a line you switched off. Changes reach someone when you send them a fresh link.</p>
+    <div class="chips" id="lv-phase" style="margin-bottom:10px"></div>
+    <div class="chips" id="lv-tone" style="margin-bottom:18px"></div>
+    <div id="lv-body"></div>
+    <div class="spacer"></div>
+  </div>
+
+  <!-- ============ OWNER: SHARING DEFAULTS ============ -->
   <div class="screen" id="s-advanced">
     <div class="topbar">
       <button class="back" onclick="goBack()">
@@ -442,8 +480,8 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
         <span>Settings</span>
       </button>
     </div>
-    <h2>What each relationship grants</h2>
-    <p class="small" style="margin-bottom:18px">These are the defaults every new invite starts from. Changing one here does not change links you have already sent.</p>
+    <h2>What each relationship starts with</h2>
+    <p class="small" style="margin-bottom:18px">Every new invite starts from these. Changing one here does not change links you have already sent.</p>
     <div id="adv-list"></div>
     <button class="linkbtn" onclick="resetRelConf()">Put everything back to the defaults</button>
     <div class="spacer"></div>
@@ -458,7 +496,7 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
       </button>
     </div>
     <h2 id="inv-title">Invite someone</h2>
-    <p class="small" style="margin-bottom:20px">Two things, then you're done.</p>
+    <p class="small" style="margin-bottom:20px">Their name and who they are. The rest is optional.</p>
 
     <div class="field">
       <label for="i-name">Their name</label>
@@ -469,6 +507,17 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
       <label>Who are they to you?</label>
       <div class="chips" id="i-rel"></div>
       <p class="tiny" style="margin-top:9px" id="rel-blurb"></p>
+    </div>
+
+    <div class="field">
+      <label>Voice</label>
+      <div class="chips" id="i-tone"></div>
+      <p class="tiny" style="margin-top:9px" id="tone-blurb"></p>
+    </div>
+
+    <div class="field" id="i-close-box" style="display:none">
+      <div class="chips" id="i-close"></div>
+      <p class="tiny" style="margin-top:9px">Off unless you switch it on. Shown on the day itself, never ahead.</p>
     </div>
 
     <h3>Exactly what they'll see</h3>
@@ -488,14 +537,12 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
       </button>
     </div>
     <h2 id="link-title">Ready to send</h2>
-    <div class="notice">
-      <strong>Anyone holding this link can open it.</strong> Send it directly to the person you mean, in a message only they can read. It stops working after three of your cycles, and you can revoke it any time.
-    </div>
+    <div class="notice" id="link-notice"></div>
 
     <!-- Shown only when the app cannot work out an address worth sending. -->
     <div id="base-warn" style="display:none">
       <div class="notice" style="background:color-mix(in srgb, var(--card) 80%, #AE2F4E)">
-        <strong>This link won't open for anyone else yet.</strong> Hermometer is running somewhere that gives it a private, one-off address, so the part before the <code>#</code> is meaningless outside this window. Put in the address where Hermometer is really hosted and every link, including ones you already made, is corrected.
+        <strong>This link won't open for anyone else yet.</strong> Hermometer is running somewhere that gives it a private, one-off address, so the part before the <code>#</code> is meaningless outside this window. Put in the address where Hermometer is really hosted and every link is corrected.
       </div>
       <div class="field">
         <label for="f-base">Where Hermometer lives</label>
@@ -513,11 +560,27 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
     <button class="btn ghost" onclick="tab('people'); go('s-home')">Done</button>
   </div>
 
+  <!-- ============ OWNER: SEND FRESH LINKS ============ -->
+  <div class="screen" id="s-fresh">
+    <div class="topbar">
+      <button class="back" onclick="goBack()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Back</span>
+      </button>
+    </div>
+    <h2>Send fresh links</h2>
+    <p class="small" style="margin-bottom:16px">A link carries your dates and your lines as they were when you sent it. Nothing updates on its own, so after a change each person needs a new one.</p>
+    <div id="fresh-list"></div>
+    <div class="spacer"></div>
+    <button class="btn ghost" onclick="tab('people'); go('s-home')">Done</button>
+  </div>
+
   <!-- ============ OWNER: RESET CONFIRM ============ -->
   <div class="screen" id="s-reset">
     <div class="spacer"></div>
     <h2>Delete everything?</h2>
-    <p>Your dates, your settings, and every invite you've made will be removed from this phone. Links you've already sent will stop working.</p>
+    <p>Your dates, your settings, your lines and your list of people will be removed from this phone.</p>
+    <p>Links you've already sent keep working until they run out. Deleting here can't reach them.</p>
     <p class="small">This cannot be undone.</p>
     <div class="spacer"></div>
     <button class="btn accent" onclick="doReset()">Yes, delete it all</button>
@@ -532,9 +595,9 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
     </div>
     <div class="spacer"></div>
     <h1 id="g-hello">Maria let you in.</h1>
-    <p style="margin-top:14px">This shows you roughly where <span class="g-name">Maria</span> is in her cycle, and what tends to help. She picked how much you see and what it sounds like, and she can close it whenever she wants.</p>
+    <p style="margin-top:14px" id="g-what">This shows you roughly where <span class="g-name">Maria</span> is in her cycle, and what she'd like from you. She picked how much you see and what it sounds like. The link runs out by itself unless she sends a new one.</p>
     <p>You're here because she wanted you to have it. That's most of the job done already.</p>
-    <p>It's an estimate, and it isn't the whole of her. Treat it as a head start rather than a verdict.</p>
+    <p id="g-est">It's an estimate, and it isn't the whole of her. Treat it as a head start rather than a verdict.</p>
     <div class="spacer"></div>
     <button class="btn" onclick="go('s-guest')">Open</button>
     <p class="tiny" style="text-align:center; margin-top:14px">Nothing you do here is sent anywhere, and <span class="g-name">Maria</span> isn't told when you look.</p>
@@ -551,7 +614,7 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
     <div id="guest-foot"></div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status"></div>
 </div>
 
 <script src="content.js"></script>
@@ -559,10 +622,58 @@ ul.plainlist li:before{content:''; position:absolute; left:0; top:8px; width:5px
 /* ==================== storage ==================== */
 const KEY = 'hermometer_v2';
 let S = null;
-let draft = { tone:'plain', detail:1, horizon:5, editId:null };
+let draft = { rel:'friend', tone:'plain', detail:1, horizon:5, close:false };
 
-function load(){ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; } return S; }
+function load(){
+  try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; }
+  if(S && S.name) migrate();
+  return S;
+}
 function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+
+/* Data saved by an earlier build still opens. Voices and roles that no longer
+   exist map to the nearest careful one, and every link she sent before counts as
+   an older link, because it is. */
+function migrate(){
+  if(!S.mode) S.mode = (S.predictable === false) ? 'irregular' : 'cycle';
+  if(!MODES[S.mode]) S.mode = 'irregular';
+  S.predictable = S.mode === 'cycle';
+  S.starts  = S.starts  || [];
+  S.invites = S.invites || [];
+  S.notes   = S.notes   || {};
+  S.relconf = S.relconf || {};
+  S.off     = S.off     || {};
+  S.own     = S.own     || {};
+  for(const r of Object.keys(S.relconf)){
+    if(!RELATIONSHIPS[r]){ delete S.relconf[r]; continue; }
+    if(S.relconf[r].tone) S.relconf[r].tone = canonTone(S.relconf[r].tone);
+  }
+  S.invites.forEach(i => {
+    i.tone = canonTone(i.tone);
+    i.rel  = canonRel(i.rel || 'other');
+    if(i.close === undefined) i.close = false;
+    if(!i.frag && i.url) i.frag = (i.url.split('#i=')[1] || '');
+  });
+  save();
+}
+
+/* ==================== what fits right now ==================== */
+/* Only a natural, fairly regular cycle gets an estimate. Hormonal contraception
+   removes or flattens the cycle the estimate is built on, and a regular pill bleed
+   looks "predictable" to a yes/no question, so the question names the states
+   outright. Everything else shares in her own words. */
+const MODES = {
+  cycle:     { label:'A natural cycle, fairly regular',
+               note:'Hermometer estimates where you are from your period dates, and improves as you log more.' },
+  irregular: { label:'A natural cycle, hard to predict',
+               note:'Hermometer will not guess. People see a note you write yourself.' },
+  hormonal:  { label:'On hormonal contraception',
+               note:'The pill, an implant, a hormonal coil and the like change or remove the cycle an estimate is built on, so Hermometer will not guess. People see a note you write yourself.' },
+  other:     { label:'Pregnant, postpartum or perimenopause',
+               note:'An estimate from dates would be wrong here, so Hermometer will not guess. People see a note you write yourself.' }
+};
+const NOTE_DAYS = 7;          // how long a note she wrote keeps showing
+const isCycle = () => !!S && S.mode === 'cycle';
 
 /* ==================== cycle engine ==================== */
 function d0(x){ const d = (x instanceof Date) ? new Date(x) : new Date(x+'T00:00:00'); d.setHours(0,0,0,0); return d; }
@@ -570,9 +681,10 @@ function iso(d){ const x=d0(d); return x.getFullYear()+'-'+String(x.getMonth()+1
 function addDays(d,n){ const x=d0(d); x.setDate(x.getDate()+n); return x; }
 function daysBetween(a,b){ return Math.round((d0(b)-d0(a))/86400000); }
 function fmt(d){ return d0(d).toLocaleDateString('en-GB',{day:'numeric',month:'long'}); }
+function validDate(x){ return typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) && !isNaN(d0(x)); }
 
 function cycleStats(starts){
-  const ds = [...new Set(starts)].map(d0).sort((a,b)=>b-a);
+  const ds = [...new Set(starts||[])].map(d0).sort((a,b)=>b-a);
   const lengths = [];
   for(let i=0;i<ds.length-1;i++){
     const n = daysBetween(ds[i+1], ds[i]);
@@ -586,87 +698,86 @@ function cycleStats(starts){
   return { last: ds[0]||null, avg, samples: use.length, lengths: use };
 }
 
-/* The luteal phase is the stable half of the cycle: about 14 days, and it varies
-   little between people. Nearly all the difference between a 24-day cycle and a
-   34-day one sits in the follicular phase. So ovulation is counted back from the
-   next period rather than forward from this one.
-
-   The old version floored ovulation at day 10, which was wrong in a specific and
-   consequential way: on a 22-day cycle it placed ovulation on day 10 when it
-   physiologically sits around day 8, and the error grew as cycles got shorter. The
-   floor existed to stop the late-follicular window colliding with menstruation —
-   but on a genuinely short cycle that overlap is real, not an artefact. Ovulation
-   can and does arrive within a few days of bleeding stopping, which is exactly why
-   short-cycle users are told they can conceive from their period. Moving ovulation
-   later to protect a tidy phase order made the app lie about the one thing it is
-   for. The follicular stretch is now allowed to compress, and to vanish. */
+/* The luteal phase is the steadier half of the cycle, about 14 days, so the turn
+   from "rising" to "steady" is counted back from the next period rather than
+   forward from this one. Bleeding scales a little with cycle length and is exactly
+   four days at 28. */
 const LUTEAL_DAYS = 14;
-function ovulationDay(cycleLen){
-  return Math.max(6, cycleLen - LUTEAL_DAYS);
-}
-/* Bleeding scales a little with cycle length rather than sitting at a flat 4 days,
-   so a 21-day cycle does not spend a fifth of itself in menstruation. Divided by
-   seven rather than six so that a 28-day cycle still yields exactly 4 days: that is
-   the default until she has logged three cycles, and it is the case the content was
-   written against, so a short-cycle fix has no business moving it. */
-function mensesDays(cycleLen){
-  return Math.min(5, Math.max(3, Math.round(cycleLen / 7)));
-}
+function ovulationDay(cycleLen){ return Math.max(6, cycleLen - LUTEAL_DAYS); }
+function mensesDays(cycleLen){ return Math.min(5, Math.max(3, Math.round(cycleLen / 7))); }
+
+/* Four states. The middle of the cycle is one stretch, "rising", that runs from
+   the end of bleeding to a day past the estimated turn: nothing a guest sees marks
+   ovulation or a fertile window. */
 function phaseForDay(day, cycleLen){
   const ov = ovulationDay(cycleLen);
-  const menses = mensesDays(cycleLen);
-  /* Menstruation wins outright. On a very short cycle the fertile window can
-     start before bleeding has finished, and when it does she is told she is
-     bleeding, because that is the fact she can see. */
-  if(day <= menses) return 'menstruation';
-  /* Follicular keeps at least one day even when there is no room for four. On a
-     21-day cycle the arithmetic would otherwise skip it entirely and take a whole
-     phase's content — twenty-four written lines — out of circulation for exactly
-     the people whose cycles the rest of this function was rewritten to serve. */
-  if(day <= Math.max(menses+1, ov-4)) return 'follicular';
-  if(day <= ov-2) return 'late-follicular';
-  if(day <= ov+1) return 'ovulation';
-  if(day <= ov+5) return 'early-luteal';
-  if(day <= ov+9) return 'mid-luteal';
-  return 'late-luteal';
+  if(day <= mensesDays(cycleLen)) return 'low';
+  if(day <= ov+1) return 'rising';
+  if(day <= ov+9) return 'steady';
+  return 'tender';
 }
 
-/* A reading is only as good as how recently she logged. Past 1.5 cycles we stop guessing. */
+/* A reading never runs past the day her next period is due. From that day the
+   honest answer is "not known": she may be bleeding and not have logged it, or
+   she may be late. The earlier build wrapped round to day 1 and told her guests
+   she was bleeding. `idx` is how many days into the current phase this is, which
+   the line picker uses so a line does not repeat inside one run. */
 function reading(lastStart, avg, when){
   if(!lastStart) return null;
   const since = daysBetween(lastStart, when || new Date());
   if(since < 0) return null;
-  const stale = since > Math.round(avg*1.5);
-  const day = (since % avg) + 1;
-  return { day, since, stale, phase: phaseForDay(day, avg), avg };
+  if(since >= avg) return { due:true, since, late: since-avg, avg };
+  const day = since + 1;
+  const phase = phaseForDay(day, avg);
+  let first = day;
+  while(first > 1 && phaseForDay(first-1, avg) === phase) first--;
+  return { due:false, day, since, phase, idx: day-first, avg };
 }
 
 function nextChange(lastStart, avg, from){
   const base = reading(lastStart, avg, from);
-  if(!base) return null;
-  for(let i=1;i<=21;i++){
+  if(!base || base.due) return null;
+  for(let i=1;i<=avg;i++){
     const r = reading(lastStart, avg, addDays(from||new Date(), i));
+    if(!r || r.due) return { inDays:i, due:true };
     if(r.phase !== base.phase) return { inDays:i, phase:r.phase };
   }
   return null;
 }
 
-/* Deterministic per day, so a line holds all day and rotates tomorrow. */
+/* ==================== which line, which ask ==================== */
 function variant(seed, n){
   let h = 2166136261;
   for(const c of seed){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
   return Math.abs(h) % n;
 }
-/* Intimate material never leaves the partner bucket, whatever tone is set. */
-function lineFor(phase, tone, when, rel){
-  const set = LINES[phase][tone].filter(e => rel === 'partner' || !isPartnerOnly(e));
-  return lineText(set[variant(iso(when||new Date())+phase+tone, set.length)]);
+/* `c` is her choices as the reader holds them: { off:{id:1}, own:{phase:{tone:[..]}},
+   close:bool }. On her phone that is her settings; for a guest it is what the link
+   carried. A line she switched off is in neither pool. Lines about closeness are in
+   the pool only for a partner she switched them on for. */
+function linePool(phase, tone, c){
+  const lib = LINES[phase][tone]
+    .filter(e => !c.off[lineId(lineText(e))] && (!isPartnerOnly(e) || c.close))
+    .map(lineText);
+  const own = ((c.own[phase] || {})[tone] || []).filter(t => typeof t === 'string' && t.trim());
+  const pool = lib.concat(own);
+  if(pool.length) return pool;
+  return LINES[phase][tone].filter(e => !isPartnerOnly(e)).map(lineText);
 }
-function suggFor(phase, when, rel){
-  const byRel = SUGGESTIONS[phase];
-  const set = byRel[rel] || byRel.other;
-  return set[variant(iso(when||new Date())+phase+'s', set.length)];
+function askPool(phase, rel, c){
+  return (ASKS[phase][rel] || []).filter(t => !c.off[lineId(t)]);
 }
+/* The pool is put in an order fixed by the seed (her last period date, so it
+   changes every cycle) and walked one step a day. A line cannot come round again
+   inside a phase until every other one has been shown. */
+function pick(pool, seed, idx){
+  if(!pool.length) return '';
+  const order = pool.map(t => [variant(seed + t, 1000000007), t])
+    .sort((a,b) => a[0]-b[0] || (a[1] < b[1] ? -1 : 1)).map(x => x[1]);
+  return order[idx % order.length];
+}
+function lineFor(r, tone, c, seed){ return pick(linePool(r.phase, tone, c), seed + r.phase + tone, r.idx); }
+function askFor(r, rel, c, seed){ return pick(askPool(r.phase, rel, c), seed + r.phase + 'ask', r.idx); }
 
 /* ==================== where a link points ==================== */
 /* A share link is only worth making if the address survives being sent to someone
@@ -683,12 +794,7 @@ function shareBase(){
   return b ? b.replace(/[#?].*$/, '') : autoBase();
 }
 function baseIsShareable(){ return !!(S && S.base && S.base.trim()) || !embedded(); }
-function linkFor(inv){
-  /* Invites store the fragment, not a finished address, so correcting the base
-     repairs every link she has already made instead of only the next one. */
-  const frag = inv.frag || (inv.url || '').split('#i=')[1] || '';
-  return shareBase() + '#i=' + frag;
-}
+function linkFor(inv){ return shareBase() + '#i=' + (inv.frag || ''); }
 function saveBase(){
   const v = document.getElementById('f-base').value.trim();
   if(v && !/^https?:\/\//i.test(v)){ toast('Start with https://'); return; }
@@ -698,6 +804,11 @@ function saveBase(){
 }
 
 /* ==================== share link ==================== */
+/* What this is and is not. The payload is AES-GCM encrypted, and the key travels
+   in the same fragment, so whoever holds the link can read it: the link is the
+   credential. The property that matters is the other one. Everything sits after
+   the #, which a browser never sends to a server, so the host that serves this
+   page never receives her dates. */
 const b64u = a => btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const ub64u = s => new Uint8Array(atob(s.replace(/-/g,'+').replace(/_/g,'/')).split('').map(c=>c.charCodeAt(0)));
 
@@ -725,6 +836,69 @@ async function unpack(str){
   return null;
 }
 
+/* What a link for this person would carry right now. A link is a frozen copy:
+   her dates, her average, and the lines she switched off or wrote, as they stand
+   at this moment. Nothing she does later reaches a link already sent, so the app
+   compares this against what each person was last sent and says so when they
+   differ. It ends the day before her next period is due. */
+function payloadFor(inv){
+  const p = { v:3, n:S.name, t:inv.tone, d:inv.detail, h:inv.horizon, r:inv.rel,
+              k:(inv.rel === 'partner' && inv.close) ? 1 : 0, p:isCycle() ? 1 : 0 };
+  if(isCycle()){
+    const st = cycleStats(S.starts);
+    p.c = st.avg;
+    if(st.last){ p.s = iso(st.last); p.x = iso(addDays(st.last, st.avg - 1)); }
+    const o = [];
+    for(const ph of PHASES){
+      LINES[ph][inv.tone].forEach(e => { const id = lineId(lineText(e)); if(S.off[id]) o.push(id); });
+      ASKS[ph][inv.rel].forEach(t => { const id = lineId(t); if(S.off[id]) o.push(id); });
+    }
+    const w = {};
+    for(const ph of PHASES){
+      const a = ((S.own[ph] || {})[inv.tone] || []);
+      if(a.length) w[ph] = a;
+    }
+    if(o.length) p.o = o;
+    if(Object.keys(w).length) p.w = w;
+  }else{
+    p.note = (S.notes.today || '').trim();
+    p.nd = S.notes.date || iso(new Date());
+    p.x = iso(addDays(p.nd, NOTE_DAYS - 1));
+  }
+  return p;
+}
+/* Why a link cannot be made right now, or '' when it can. */
+function whyNoLink(){
+  if(isCycle()){
+    const st = cycleStats(S.starts);
+    if(!st.last) return 'Add the first day of your last period first';
+    const r = reading(st.last, st.avg, new Date());
+    if(!r || r.due) return 'Log your period first. The estimate has run out.';
+    return '';
+  }
+  if(!(S.notes.today || '').trim()) return 'Write a note on the Today tab first';
+  if(daysBetween(S.notes.date || iso(new Date()), new Date()) >= NOTE_DAYS) return 'Your note is over a week old. Write a new one first.';
+  return '';
+}
+function currentSig(inv){ return whyNoLink() ? null : JSON.stringify(payloadFor(inv)); }
+async function buildInvite(inv){
+  const p = payloadFor(inv);
+  inv.frag = await pack(p);
+  inv.sig = JSON.stringify(p);
+  inv.expires = p.x;
+  save();
+}
+/* current: they hold what she would send today. older: she changed something
+   since. out: nothing they hold still shows. unsent: made, never sent. */
+function statusOf(inv){
+  if(!inv.sentSig) return inv.sig ? 'unsent' : 'older';
+  const cur = currentSig(inv);
+  if(cur === null) return 'out';
+  if(inv.expires && d0(new Date()) > d0(inv.expires)) return 'out';
+  return inv.sentSig === cur ? 'current' : 'older';
+}
+function markSent(inv){ inv.sentSig = inv.sig; save(); }
+
 /* ==================== ui plumbing ==================== */
 /* Screens are history entries, so the Android back button and the iOS back swipe
    move up the app instead of closing it. Tabs deliberately do not push: they are a
@@ -743,7 +917,10 @@ function go(id, replace){
   if(replace) history.replaceState(st, ''); else history.pushState(st, '');
 }
 window.addEventListener('popstate', e => {
-  if(e.state && e.state.screen) paint(e.state.screen);
+  if(e.state && e.state.screen){
+    paint(e.state.screen);
+    if(e.state.screen === 's-home' && S) tab(curTab);
+  }
 });
 /* The visible back control and the hardware one have to do the same thing, or they
    disagree the first time someone uses both. */
@@ -752,6 +929,7 @@ function goBack(){ history.back(); }
 /* The disclaimer is reached from two places and used to assume it was only ever
    the first. Read again from Settings, "Got it" dropped her into setup with empty
    fields, one Save away from wiping her dates. */
+let discFrom = 'welcome';
 function openDisclaimer(from){
   discFrom = from;
   document.getElementById('disc-back').textContent = from === 'settings' ? 'Settings' : 'Back';
@@ -760,16 +938,14 @@ function openDisclaimer(from){
 }
 function ackDisclaimer(){
   if(discFrom === 'settings'){ tab('set'); go('s-home'); }
-  else go('s-setup');
+  else { renderSetup(); go('s-setup'); }
 }
-let discFrom = 'welcome';
 function toast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('on'), 2200);
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('on'), 2600);
 }
-function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function hex2rgba(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 /* Phase colours are picked in JS, so this has to read the same signal the CSS does:
    an explicit theme choice first, the OS preference only as a fallback. */
 function isDark(){
@@ -778,11 +954,10 @@ function isDark(){
   if(t === 'light') return false;
   return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
 }
-/* Repaint on either signal, or the ring and timeline keep the old palette. */
 function repaint(){
   const cur = document.querySelector('.screen.active');
   if(!cur) return;
-  if(cur.id === 's-home')   tab(curTab);
+  if(cur.id === 's-home' && S)   tab(curTab);
   if(cur.id === 's-guest'  && GS) selGuest(0);
   if(cur.id === 's-invite' && PS) renderPreview();
   if(cur.id === 's-advanced')    renderAdvanced();
@@ -791,25 +966,22 @@ if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListene
 new MutationObserver(repaint).observe(document.documentElement, { attributeFilter:['data-theme'] });
 /* Light and dark steps were validated separately against their own surface.
    This is a selected dark palette, never an automatic flip of the light one. */
-function accent(phase){ const m = PHASE_META[phase]; return isDark() ? m.dark : m.accent; }
+function accent(phase){ const m = PHASE_META[canonPhase(phase)]; return isDark() ? m.dark : m.accent; }
 
-/* A gradient badge carrying that phase's icon. Like the ring it replaced, it shows
-   the phase and never a position within it, so it discloses nothing the phase name
-   has not already given away. Unlike the ring, it distinguishes phases by shape as
-   well as colour, which the timeline needs more than the single card does. */
+/* A gradient badge carrying that phase's icon. It shows the phase and never a
+   position within it, so it discloses nothing the phase name has not already
+   given away, and it tells phases apart by shape as well as colour. */
 function phaseBadge(phase, size, shadow){
-  const m = PHASE_META[phase];
+  const m = PHASE_META[canonPhase(phase)];
   const r = Math.round(size * 0.30);
-  const ico = Math.round(size * 0.42);
+  const ico = Math.round(size * 0.46);
   const sh = shadow === false ? '' :
     `box-shadow:0 ${Math.round(size/7)}px ${Math.round(size/3)}px -${Math.round(size/9)}px rgba(${m.shadow},.55);`;
   /* The icon is drawn twice: a dark halo underneath, the white stroke on top.
-     White alone fails against six of the seven gradients — ovulation never reaches
-     3:1 at either stop, so darkening the lighter end could not have fixed it, and
-     the darker end is a validated phase colour that must not move. A 34% black
-     halo carries the contrast instead, which clears 3:1 on every gradient without
-     touching a single palette value. */
-  return `<span class="pbadge ${m.anim||''}" role="img" aria-label="${esc(m.soft)}"
+     White alone does not reach 3:1 on the lighter gradient stops, and the darker
+     stop of each is a validated phase colour that must not move. A 34% black halo
+     carries the contrast instead. */
+  return `<span class="pbadge" role="img" aria-label="${esc(m.soft)}"
       style="width:${size}px; height:${size}px; border-radius:${r}px;
              background:linear-gradient(160deg, ${m.g1}, ${m.g2}); ${sh}">
       <svg width="${ico}" height="${ico}" viewBox="0 0 24 24" fill="none"
@@ -820,38 +992,30 @@ function phaseBadge(phase, size, shadow){
     </span>`;
 }
 
-/* Health is the first-choice path in the spec and the one she will reach for on an
-   iPhone, so it is offered rather than hidden. What a web build cannot do is read
-   HealthKit, and saying that plainly beats leaving the option off and looking like
-   the product never considered it. */
-function pickSrc(el){
-  document.querySelectorAll('#f-src .chip').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');
-  const health = el.dataset.v === 'health';
-  document.getElementById('health-note').style.display = health ? 'block' : 'none';
-  document.getElementById('src-note').textContent = health
-    ? 'Hermometer would read your period dates from Health and keep up as you log them there.'
-    : 'One date is enough to start. You can add older ones later and the estimate sharpens.';
-}
-
-function pickPred(el){
-  document.querySelectorAll('#f-pred .chip').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on');
-  document.getElementById('pred-note').textContent = el.dataset.v==='1'
-    ? 'Hermometer will estimate your phases and improve as you log more periods.'
-    : 'Hermometer will not guess. Guests will only see the notes you write yourself.';
-}
-
 /* ==================== owner: setup ==================== */
+let setupMode = 'cycle';
+function modeChips(sel, fn){
+  return Object.keys(MODES).map(m =>
+    `<button class="chip ${m===sel?'on':''}" onclick="${fn}('${m}')">${MODES[m].label}</button>`).join('');
+}
+function renderSetup(){
+  document.getElementById('f-mode').innerHTML = modeChips(setupMode, 'pickMode');
+  document.getElementById('mode-note').textContent = MODES[setupMode].note;
+  document.getElementById('f-dates').style.display = setupMode === 'cycle' ? 'block' : 'none';
+}
+function pickMode(m){ setupMode = m; renderSetup(); }
+
 function saveSetup(){
   const name = document.getElementById('f-name').value.trim();
   const lmp  = document.getElementById('f-lmp').value;
-  const pred = document.querySelector('#f-pred .chip.on').dataset.v === '1';
   if(!name){ toast('Add a name first'); return; }
-  if(!lmp){ toast('Add your last period date'); return; }
-  if(d0(lmp) > d0(new Date())){ toast("That date is in the future"); return; }
-  const src = document.querySelector('#f-src .chip.on').dataset.v;
-  S = { name, starts:[lmp], predictable:pred, source:src, invites:[], notes:{}, relconf:{}, base:'' };
+  if(setupMode === 'cycle'){
+    if(!lmp){ toast('Add your last period date'); return; }
+    if(d0(lmp) > d0(new Date())){ toast('That date is in the future'); return; }
+  }
+  S = { name, starts:(setupMode === 'cycle' && lmp) ? [lmp] : [], mode:setupMode,
+        predictable:setupMode === 'cycle', source:'manual',
+        invites:[], notes:{}, relconf:{}, off:{}, own:{}, base:'' };
   save(); tab('today'); go('s-home');
 }
 
@@ -861,110 +1025,261 @@ function tab(which){
   curTab = which;
   ['today','people','set'].forEach(k=>{
     document.getElementById('p-'+k).style.display = (k===which)?'block':'none';
-    document.getElementById('t-'+(k==='set'?'set':k)).classList.toggle('on', k===which);
+    document.getElementById('t-'+k).classList.toggle('on', k===which);
   });
   if(which==='today') renderToday();
   if(which==='people') renderPeople();
   if(which==='set') renderSettings();
 }
 
+const herChoices = () => ({ off:S.off, own:S.own, close:false });
+function behind(){ return S.invites.filter(i => statusOf(i) !== 'current'); }
+function freshPrompt(){
+  const n = behind().length;
+  if(!n) return '';
+  return `<div class="notice"><strong>${n} ${n===1?'person holds':'people hold'} an older link.</strong>
+    What you changed has not reached them. Nothing updates on its own.
+    <button class="btn ghost sm" style="margin-top:10px" onclick="openFresh()">Send fresh links</button></div>`;
+}
+function logBoxHTML(title){
+  return `<div class="card"><h3>${title}</h3>
+    <div class="chips">
+      <button class="chip" onclick="logPeriod(0)">It started today</button>
+      <button class="chip" onclick="logPeriod(1)">Yesterday</button>
+    </div>
+    <div class="daterow" style="margin-top:10px">
+      <input type="date" id="f-log" aria-label="Another day">
+      <button class="btn sm" onclick="logPeriodOn()">Log this day</button>
+    </div></div>`;
+}
+
 function renderToday(){
-  const st = cycleStats(S.starts);
-  const r  = reading(st.last, st.avg, new Date());
   const body = document.getElementById('today-body');
   const prev = document.getElementById('tone-preview');
+  const logb = document.getElementById('log-box');
 
-  if(!S.predictable){
-    body.innerHTML = `<div class="card"><h3>No estimate</h3>
-      <p style="margin:0">You told Hermometer your cycle isn't predictable, so it doesn't guess. Guests see only what you write.</p></div>`;
-    prev.innerHTML = `<div class="card"><label for="own-note">What you want them to know today</label>
-      <textarea id="own-note" oninput="saveNote()" placeholder="Write anything. They see this and nothing else.">${esc(S.notes.today||'')}</textarea></div>`;
+  if(!isCycle()){
+    const stale = S.notes.date && daysBetween(S.notes.date, new Date()) >= NOTE_DAYS;
+    body.innerHTML = `<div class="card"><h3>In your own words</h3>
+      <p style="margin:0">Hermometer isn't estimating, because an estimate would be wrong for you right now. People see the note you write here, with the day you wrote it.</p></div>`;
+    prev.innerHTML = `<div class="card"><label for="own-note">What you want them to know</label>
+      <textarea id="own-note" maxlength="400" oninput="saveNote()" placeholder="A few words, in your own voice.">${esc(S.notes.today||'')}</textarea>
+      <p class="tiny" style="margin-top:9px" id="note-when">${noteWhen()}</p>
+      <p class="tiny" style="margin-top:6px">A note travels inside the link. People see a new note only when you send them a fresh link, and a note stops showing after ${NOTE_DAYS} days.</p>
+      <button class="btn accent sm" style="margin-top:12px; width:100%" onclick="sendNote()">Send this note</button></div>
+      ${stale ? '' : freshPrompt()}`;
+    logb.innerHTML = '';
     return;
   }
 
-  if(r && r.stale){
-    body.innerHTML = `<div class="card"><h3>Out of date</h3>
-      <p style="margin:0">It's been ${r.since} days since your last logged period, which is longer than Hermometer can predict from. Log your period below and everything comes back.</p></div>`;
-    prev.innerHTML = `<p class="small">Tone previews come back once the estimate is current.</p>`;
+  const st = cycleStats(S.starts);
+  if(!st.last){
+    body.innerHTML = `<div class="card"><h3>One date to start</h3>
+      <p style="margin:0">Add the first day of your last period and Hermometer will estimate from there.</p></div>`;
+    prev.innerHTML = '';
+    logb.innerHTML = logBoxHTML('Your last period');
+    return;
+  }
+  const r = reading(st.last, st.avg, new Date());
+
+  if(!r || r.due){
+    const late = r ? r.late : 0;
+    body.innerHTML = `<div class="card"><h3>Your period is due</h3>
+      <p>${late === 0 ? 'By the estimate it starts about today.' : `By the estimate it was due ${late} day${late===1?'':'s'} ago.`}
+      Hermometer has stopped rather than guess, and it won't tell anyone you're bleeding until you say so.</p>
+      <p style="margin:0">The links people hold have run out. Log your period when it starts, then send fresh ones.</p></div>`;
+    prev.innerHTML = '';
+    logb.innerHTML = logBoxHTML('Log your period');
     return;
   }
 
   const m = PHASE_META[r.phase];
   const nx = nextChange(st.last, st.avg, new Date());
+  const seed = iso(st.last);
   body.innerHTML = `
-    <div class="phasecard" style="color:${accent(r.phase)}">
+    <div class="phasecard">
       ${phaseBadge(r.phase, 64)}
       <div>
-        <div class="phaselabel" style="color:${accent(r.phase)}">${m.soft}</div>
-        <div class="phasesub">${m.clinical} &middot; day ${r.day} of ~${st.avg}</div>
+        <div class="phaselabel">${m.soft}</div>
+        <div class="phasesub">day ${r.day} of about ${st.avg}</div>
       </div>
     </div>
     <div class="card">
       <p class="small" style="margin:0">
-        ${nx ? `Next shift in about ${nx.inDays} day${nx.inDays===1?'':'s'}, into ${PHASE_META[nx.phase].soft.toLowerCase()}.` : 'No shift expected in the next three weeks.'}
-        ${st.samples>=3 ? `Estimate based on your last ${st.samples} cycles.` : `Still using a 28-day default. Add ${3-st.samples} more past period${3-st.samples===1?'':'s'} in Settings to fix that.`}
+        ${!nx ? '' : nx.due ? `Your next period is due in about ${nx.inDays} day${nx.inDays===1?'':'s'}. Links run out then.`
+                            : `Next shift in about ${nx.inDays} day${nx.inDays===1?'':'s'}, to ${PHASE_META[nx.phase].soft.toLowerCase()}.`}
+        ${st.samples>=3 ? `Estimate based on your last ${st.samples} cycles.` : `Still assuming 28 days. Add ${3-st.samples} more past period${3-st.samples===1?'':'s'} in Settings to fix that.`}
       </p>
-    </div>`;
+    </div>
+    ${freshPrompt()}`;
 
-  prev.innerHTML = Object.keys(TONES).map(t=>`
-    <div class="card">
+  prev.innerHTML = `<h3 style="margin-top:22px">How each voice reads today</h3>` + Object.keys(TONES).map(t=>{
+    const n = S.invites.filter(i=>i.tone===t).length;
+    return `<div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px">
         <h3 style="margin:0">${TONES[t].label}</h3>
-        <span class="badge">${S.invites.filter(i=>i.tone===t).length} ${S.invites.filter(i=>i.tone===t).length===1?'person':'people'}</span>
+        <span class="badge">${n} ${n===1?'person':'people'}</span>
       </div>
-      <p class="quote">${esc(lineFor(r.phase, t, new Date(), 'partner'))}</p>
-    </div>`).join('');
+      <p class="quote">${esc(lineFor(r, t, herChoices(), seed))}</p>
+    </div>`; }).join('') +
+    `<button class="btn ghost sm" style="margin:2px 0 16px" onclick="openLines('${r.phase}')">Read and edit your lines</button>`;
+  logb.innerHTML = logBoxHTML('When your next period starts');
 }
 
-function saveNote(){ S.notes.today = document.getElementById('own-note').value; save(); }
+function noteWhen(){
+  if(!(S.notes.today||'').trim()) return 'Nothing written yet.';
+  const d = S.notes.date || iso(new Date());
+  const age = daysBetween(d, new Date());
+  if(age >= NOTE_DAYS) return `Written on ${fmt(d)}. It is over a week old, so it no longer shows. Write a new one.`;
+  return `Written ${age===0?'today':'on '+fmt(d)}.`;
+}
+function saveNote(){
+  S.notes.today = document.getElementById('own-note').value;
+  S.notes.date = iso(new Date());
+  save();
+  document.getElementById('note-when').textContent = noteWhen();
+}
+function sendNote(){
+  const why = whyNoLink();
+  if(why){ toast(why); return; }
+  if(!S.invites.length){ toast('Invite someone first, on the People tab'); return; }
+  openFresh();
+}
 
-function logPeriod(){
-  const today = iso(new Date());
-  if(S.starts.includes(today)){ toast('Already logged today'); return; }
-  S.starts.unshift(today); save(); renderToday(); toast('Logged. Your links update automatically.');
+/* Logging is the moment the links go out of date, so it ends on the screen that
+   sends new ones. `ago` is days before today. */
+function logPeriod(ago){ logDate(iso(addDays(new Date(), -ago))); }
+function logPeriodOn(){
+  const v = document.getElementById('f-log').value;
+  if(!v){ toast('Pick a date'); return; }
+  logDate(v);
+}
+function logDate(day){
+  if(d0(day) > d0(new Date())){ toast('That date is in the future'); return; }
+  if(S.starts.includes(day)){ toast('Already logged'); return; }
+  S.starts.unshift(day); save();
+  if(S.invites.length){ toast('Logged'); openFresh(); }
+  else { renderToday(); toast('Logged'); }
 }
 
 /* ==================== owner: people ==================== */
 function initials(n){ return n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
-function expired(inv){ return d0(new Date()) > d0(inv.expires); }
+const STATUS = {
+  current:{ label:'current',    warn:false },
+  older:  { label:'older link', warn:true  },
+  out:    { label:'run out',    warn:true  },
+  unsent: { label:'not sent',   warn:true  }
+};
+function horizonText(h){ return h===0 ? 'today only' : (h===-1 ? 'to the end of the cycle' : h+' days ahead'); }
 
 function renderPeople(){
   const el = document.getElementById('people-list');
+  document.getElementById('people-fresh').innerHTML = '';
   if(!S.invites.length){
     el.innerHTML = `<div class="empty">Nobody yet.<br>The people you invite see where you are, in the voice you pick for them.</div>`;
     return;
   }
   el.innerHTML = S.invites.map(inv=>{
-    const dead = expired(inv);
+    const s = statusOf(inv), dead = s === 'out';
+    const when = s === 'current' ? 'shows until ' + fmt(inv.expires)
+      : s === 'older' ? 'holds a link from before your last change'
+      : s === 'out' ? 'their link no longer shows anything' : 'link made, not sent yet';
     return `<div class="person">
-      <div class="avatar" style="background:${dead?'var(--muted)':accent(PHASES[variant(inv.id,7)])}">${esc(initials(inv.name))}</div>
+      <div class="avatar" style="background:${dead?'var(--muted)':accent(PHASES[variant(inv.id,PHASES.length)])}">${esc(initials(inv.name))}</div>
       <div class="meta">
         <div class="nm">${esc(inv.name)}</div>
-        <div class="dt">${RELATIONSHIPS[inv.rel||'other'].label} &middot; ${TONES[inv.tone].label} &middot; ${
-          (inv.horizon===0) ? 'today only' : (inv.horizon===-1 ? 'full cycle' : (inv.horizon===undefined?5:inv.horizon)+' days ahead')}</div>
-        <div class="dt">${dead?'expired':'until '+fmt(inv.expires)}</div>
+        <div class="dt">${RELATIONSHIPS[inv.rel].label} &middot; ${TONES[inv.tone].label} &middot; ${horizonText(inv.horizon)}</div>
+        <div class="dt">${when}</div>
+        <span class="badge ${STATUS[s].warn?'warn':''}" style="display:inline-block; margin-top:6px">${STATUS[s].label}</span>
       </div>
-      <span class="badge ${dead?'warn':''}">${dead?'closed':'open'}</span>
       <div class="pactions">
-        ${dead?'':`<button class="linkbtn" onclick="openLink('${inv.id}')">link</button>`}
-        <button class="linkbtn danger" onclick="revoke('${inv.id}')">${dead?'remove':'revoke'}</button>
+        <button class="linkbtn" onclick="openLink('${inv.id}')">${s==='current'?'link':'send'}</button>
+        <button class="linkbtn danger" id="rm-${inv.id}" onclick="removeInvite('${inv.id}')">remove</button>
       </div>
     </div>`;
   }).join('');
 }
 
-function revoke(id){
+/* Two taps, because the first one used to delete. Removing only edits her list:
+   a link that has been sent cannot be called back, and the copy says so. */
+let rmArmed = null;
+function removeInvite(id){
   const inv = S.invites.find(i=>i.id===id);
+  if(!inv) return;
+  if(rmArmed !== id){
+    rmArmed = id;
+    const b = document.getElementById('rm-'+id);
+    if(b) b.textContent = 'tap again';
+    setTimeout(()=>{ if(rmArmed === id){ rmArmed = null; const x = document.getElementById('rm-'+id); if(x) x.textContent = 'remove'; } }, 3500);
+    return;
+  }
+  rmArmed = null;
+  const live = statusOf(inv) !== 'out' && inv.sentSig;
   S.invites = S.invites.filter(i=>i.id!==id); save(); renderPeople();
-  toast(expired(inv||{expires:iso(new Date())}) ? 'Removed' : 'Revoked. It stops updating for them.');
+  toast(live ? `Removed. Their link still shows until ${fmt(inv.expires)}.` : 'Removed');
+}
+
+/* ==================== owner: send fresh links ==================== */
+/* Every link is rebuilt before the screen draws, so a tap goes straight to the
+   share sheet: browsers only open it from a direct tap. */
+async function openFresh(){
+  const why = whyNoLink();
+  if(why){ toast(why); return; }
+  for(const inv of S.invites){
+    if(inv.sig !== currentSig(inv) || !inv.frag) await buildInvite(inv);
+  }
+  renderFresh();
+  go('s-fresh');
+}
+function renderFresh(){
+  const el = document.getElementById('fresh-list');
+  const todo = behind();
+  const done = S.invites.filter(i => statusOf(i) === 'current');
+  const row = (inv, sent) => `<div class="person">
+      <div class="avatar" style="background:${sent?'var(--muted)':accent(PHASES[variant(inv.id,PHASES.length)])}">${esc(initials(inv.name))}</div>
+      <div class="meta"><div class="nm">${esc(inv.name)}</div>
+        <div class="dt">${RELATIONSHIPS[inv.rel].label} &middot; ${TONES[inv.tone].label}</div></div>
+      ${sent ? '<span class="badge">sent</span>'
+             : `<button class="btn accent sm" style="width:auto" onclick="sendFresh('${inv.id}')">Send</button>`}
+    </div>`;
+  el.innerHTML = (todo.length
+      ? `<div class="card">${todo.map(i=>row(i,false)).join('')}</div>`
+      : `<div class="card"><div class="empty" style="padding:18px 10px">Everyone on your list holds a current link.</div></div>`)
+    + (done.length ? `<h3 style="margin-top:8px">Up to date</h3><div class="card">${done.map(i=>row(i,true)).join('')}</div>` : '')
+    + `<p class="tiny">Each link runs until ${fmt(S.invites[0] ? (S.invites[0].expires || new Date()) : new Date())}${isCycle() ? ', the day before your next period is due' : ''}.</p>`;
+}
+async function sendFresh(id){
+  const inv = S.invites.find(i=>i.id===id);
+  if(!inv) return;
+  const ok = await deliver(inv);
+  if(ok){ markSent(inv); renderFresh(); }
+}
+/* Share sheet when there is one, the clipboard when there is not. True when the
+   link left her hands one way or the other. */
+async function deliver(inv){
+  const url = linkFor(inv);
+  if(navigator.share){
+    try{
+      await navigator.share({ title:'Hermometer', text:`${S.name} opened a window for you.`, url });
+      return true;
+    }catch(e){
+      if(e && e.name === 'AbortError') return false;   // she backed out of the sheet
+    }
+  }
+  if(await copyText(url)){ toast('Link copied. Paste it to ' + inv.name + '.'); return true; }
+  toast('Could not copy. Open their link from People.');
+  return false;
 }
 
 /* ==================== owner: settings ==================== */
 function renderSettings(){
   const st = cycleStats(S.starts);
+  const cyc = isCycle();
+  document.getElementById('set-cycle').style.display = cyc ? 'block' : 'none';
+  document.getElementById('set-past').style.display  = cyc ? 'block' : 'none';
   document.getElementById('set-stats').innerHTML = `
     <ul class="plainlist">
-      <li>Average cycle: <strong>${st.avg} days</strong>${st.samples<3?' (default, not yet measured)':''}</li>
+      <li>Average cycle: <strong>${st.avg} days</strong>${st.samples<3?' (assumed, not yet measured)':''}</li>
       <li>Measured from <strong>${st.samples}</strong> recorded cycle${st.samples===1?'':'s'}${st.lengths.length?' ('+st.lengths.join(', ')+' days)':''}</li>
       <li>Last period logged: <strong>${st.last?fmt(st.last):'never'}</strong></li>
     </ul>`;
@@ -975,11 +1290,10 @@ function renderSettings(){
       ${S.starts.length>1?`<button class="linkbtn" onclick="delPast('${s}')">remove</button>`:''}
     </div>`).join('');
 
-  document.getElementById('set-pred').innerHTML = `
-    <button class="chip ${S.predictable?'on':''}" onclick="setPred(true)">Fairly predictable</button>
-    <button class="chip ${S.predictable?'':'on'}" onclick="setPred(false)">Not really</button>`;
+  document.getElementById('set-mode').innerHTML = modeChips(S.mode, 'setMode');
+  document.getElementById('set-mode-note').textContent = MODES[S.mode].note;
 }
-function setPred(v){ S.predictable = v; save(); renderSettings(); }
+function setMode(m){ S.mode = m; S.predictable = m === 'cycle'; save(); renderSettings(); }
 function addPast(){
   const v = document.getElementById('f-past').value;
   if(!v){ toast('Pick a date'); return; }
@@ -992,27 +1306,106 @@ function delPast(s){ S.starts = S.starts.filter(x=>x!==s); save(); renderSetting
 function askReset(){ go('s-reset'); }
 function doReset(){ localStorage.removeItem(KEY); location.hash=''; location.reload(); }
 
-/* ==================== owner: advanced sharing ==================== */
-/* The payload always carried detail and horizon and the guest always rendered
-   both; the invite screen just stopped asking. This page is where they come back,
-   as defaults per relationship rather than four controls on every invite. */
+/* ==================== owner: your lines ==================== */
+/* The guardrail the product rests on. The app puts words in her mouth, so she
+   reads every one of them here, switches off what is not her, and adds her own.
+   A guest's link carries the result, so nobody is shown a line she turned off. */
+const OWN_MAX = 6, OWN_LEN = 220;
+let LV = { phase:'low', tone:'plain' };
+function openLines(phase){
+  if(phase && PHASE_META[phase]) LV.phase = phase;
+  renderLines(); go('s-lines');
+}
+function setLV(k, v){ LV[k] = v; renderLines(); }
+function ownList(phase, tone){ return ((S.own[phase] || {})[tone] || []); }
+function renderLines(){
+  const { phase, tone } = LV;
+  document.getElementById('lv-phase').innerHTML = PHASES.map(p =>
+    `<button class="chip mini ${p===phase?'on':''}" onclick="setLV('phase','${p}')">${PHASE_META[p].soft}</button>`).join('');
+  document.getElementById('lv-tone').innerHTML = Object.keys(TONES).map(t =>
+    `<button class="chip mini ${t===tone?'on':''}" onclick="setLV('tone','${t}')">${TONES[t].label}</button>`).join('');
+
+  const sw = (id, on, label) =>
+    `<button class="sw" role="switch" aria-checked="${on}" aria-label="${esc(label)}" onclick="toggleLine('${id}')"><i></i></button>`;
+  const lines = LINES[phase][tone].map(e => {
+    const t = lineText(e), id = lineId(t), on = !S.off[id];
+    return `<div class="lrow ${on?'':'off'}"><div class="lt">${esc(t)}${
+      isPartnerOnly(e) ? '<span class="tag">About closeness. Only a partner, and only if you switch that on in their invite.</span>' : ''}</div>${sw(id, on, t)}</div>`;
+  }).join('');
+  const own = ownList(phase, tone).map((t, i) =>
+    `<div class="lrow"><div class="lt">${esc(t)}<span class="tag">Yours</span></div>
+      <button class="linkbtn danger" style="flex:none" onclick="delOwn(${i})">remove</button></div>`).join('');
+  const asks = Object.keys(RELATIONSHIPS).map(rel =>
+    `<div class="card"><h3>${RELATIONSHIPS[rel].label}</h3>${ASKS[phase][rel].map(t => {
+      const id = lineId(t), on = !S.off[id];
+      return `<div class="lrow asks ${on?'':'off'}"><div class="lt">${esc(t)}</div>${sw(id, on, t)}</div>`;
+    }).join('')}</div>`).join('');
+
+  document.getElementById('lv-body').innerHTML = `
+    <h3>What they read, ${TONES[tone].label}</h3>
+    <div class="card">${lines}${own}</div>
+    <div class="card">
+      <label for="own-new">Add a line of your own</label>
+      <textarea id="own-new" maxlength="${OWN_LEN}" placeholder="In your words, for this part of the month."></textarea>
+      <button class="btn ghost sm" style="margin-top:9px" onclick="addOwn()">Add it</button>
+      <p class="tiny" style="margin-top:9px">It joins the ${TONES[tone].label} lines for ${PHASE_META[phase].soft.toLowerCase()}, one line a day in turn.</p>
+    </div>
+    <h3 style="margin-top:22px">What you ask for</h3>
+    <p class="small" style="margin-bottom:12px">One of these sits under the line, chosen by who is reading. Switch them all off and the card shows the line alone.</p>
+    ${asks}`;
+}
+function toggleLine(id){
+  if(S.off[id]){ delete S.off[id]; }
+  else{
+    /* Never leave a phase with nothing to say in a voice. */
+    const { phase, tone } = LV;
+    const isLine = LINES[phase][tone].some(e => lineId(lineText(e)) === id);
+    if(isLine){
+      const left = LINES[phase][tone].filter(e => !isPartnerOnly(e) && !S.off[lineId(lineText(e))] && lineId(lineText(e)) !== id).length
+                 + ownList(phase, tone).length;
+      if(left < 1){ toast('Keep one line, or add your own first'); return; }
+    }
+    S.off[id] = 1;
+  }
+  save(); renderLines();
+}
+function addOwn(){
+  const el = document.getElementById('own-new');
+  const t = el.value.replace(/\s+/g,' ').trim().slice(0, OWN_LEN);
+  if(!t){ toast('Write the line first'); return; }
+  const { phase, tone } = LV;
+  if(ownList(phase, tone).length >= OWN_MAX){ toast(`Up to ${OWN_MAX} of your own here`); return; }
+  if(!S.own[phase]) S.own[phase] = {};
+  if(!S.own[phase][tone]) S.own[phase][tone] = [];
+  S.own[phase][tone].push(t); save(); renderLines(); toast('Added');
+}
+function delOwn(i){
+  const { phase, tone } = LV;
+  const list = ownList(phase, tone);
+  const openLeft = LINES[phase][tone].filter(e => !isPartnerOnly(e) && !S.off[lineId(lineText(e))]).length;
+  if(openLeft + list.length - 1 < 1){ toast('Switch a line back on first'); return; }
+  list.splice(i, 1); save(); renderLines();
+}
+
+/* ==================== owner: sharing defaults ==================== */
 const DETAIL = {
-  1:{ label:'Just the read', blurb:'Where you are and what helps. No dates, no cycle day, no numbers.' },
+  1:{ label:'Just the read', blurb:'Where you are and what you ask for. No dates, no cycle day, no numbers.' },
   2:{ label:'Everything',    blurb:'The above, plus your cycle day and the hormone graph.' }
 };
 const HORIZONS = [
   { v:0,  label:'Today only' },
   { v:5,  label:'5 days' },
   { v:14, label:'14 days' },
-  { v:-1, label:'Full cycle' }
+  { v:-1, label:'Whole cycle' }
 ];
 
-/* Her overrides win; the shipped preset is the fallback, so a relationship she has
-   never touched keeps behaving the way the invite screen describes it. */
+/* Her overrides win; the shipped preset is the fallback. */
 function presetFor(rel){
   const base = RELATIONSHIPS[rel].preset;
   const over = (S && S.relconf && S.relconf[rel]) || null;
-  return over ? { ...base, ...over } : { ...base };
+  const p = over ? { ...base, ...over } : { ...base };
+  p.tone = canonTone(p.tone);
+  return p;
 }
 function horizonLabel(h){
   const m = HORIZONS.find(x => x.v === h);
@@ -1032,8 +1425,7 @@ function resetRelConf(){
 function renderAdvanced(){
   document.getElementById('adv-list').innerHTML = Object.keys(RELATIONSHIPS).map(rel => {
     const p = presetFor(rel);
-    const days = daysAhead(p.horizon, cycleStats(S.starts).avg);
-    const chip = (on, fn, label, cls) =>
+    const chip = (on, fn, label) =>
       `<button class="chip mini ${on?'on':''}" onclick="${fn}">${esc(label)}</button>`;
     return `<div class="card">
       <div class="relhead">
@@ -1051,9 +1443,9 @@ function renderAdvanced(){
         <span class="rl">How far ahead they can look</span>
         <div class="chips">${HORIZONS.map(h =>
           chip(p.horizon===h.v, `setRelConf('${rel}','horizon',${h.v})`, h.label)).join('')}</div>
-        ${days > 1 ? `<div class="warnnote">
+        ${p.horizon !== 0 ? `<div class="warnnote">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
-          <span>${days} days of colours lets them work out roughly when your period is due.</span></div>` : ''}
+          <span>Days ahead let them work out roughly when your period is due.</span></div>` : ''}
       </div>
 
       <div class="setrow">
@@ -1062,134 +1454,165 @@ function renderAdvanced(){
           chip(p.detail===d, `setRelConf('${rel}','detail',${d})`, DETAIL[d].label)).join('')}</div>
         <p class="tiny" style="margin-top:8px">${esc(DETAIL[p.detail].blurb)}</p>
       </div>
-
-      ${rel === 'partner' ? '' : `<p class="tiny" style="margin-top:14px">
-        Lines about closeness stay in the partner pool whatever you set here.</p>`}
     </div>`;
-  }).join('');
+  }).join('') + `<p class="tiny" style="margin:0 0 8px">Lines about closeness are switched on per person, on a partner's invite, and nowhere else.</p>`;
 }
 
 /* ==================== owner: invite builder ==================== */
 function newInvite(){
-  draft = { rel:'friend', editId:null, ...presetFor('friend') };
+  draft = { rel:'friend', close:false, ...presetFor('friend') };
   document.getElementById('i-name').value = '';
-  renderRelChips(); renderPreview();
+  renderInviteControls(); renderPreview();
   go('s-invite');
 }
-function renderRelChips(){
-  document.getElementById('i-rel').innerHTML = Object.keys(RELATIONSHIPS).map(r=>
-    `<button class="chip ${draft.rel===r?'on':''}" onclick="setRel('${r}')">${RELATIONSHIPS[r].label}</button>`).join('');
-  /* The shipped blurb describes the shipped preset. Once she has edited a
-     relationship on the advanced page that sentence is no longer true, so it gets
-     described from the live setting instead. */
+function renderInviteControls(){
   const rel = draft.rel;
+  document.getElementById('i-rel').innerHTML = Object.keys(RELATIONSHIPS).map(r=>
+    `<button class="chip ${rel===r?'on':''}" onclick="setRel('${r}')">${RELATIONSHIPS[r].label}</button>`).join('');
+  /* The shipped blurb describes the shipped preset. Once she has edited a
+     relationship's defaults that sentence is no longer true, so it is described
+     from the live setting instead. */
   const edited = !!(S.relconf && S.relconf[rel]);
   const p = presetFor(rel);
   document.getElementById('rel-blurb').textContent = edited
-    ? `${TONES[p.tone].label}, ${horizonLabel(p.horizon).toLowerCase()}${
-        p.detail >= 2 ? ', with your cycle day and the graph' : ''}. Your setting, not the default.`
+    ? `${horizonLabel(p.horizon)}${p.detail >= 2 ? ', with your cycle day and the graph' : ''}. Your setting, not the default.`
     : RELATIONSHIPS[rel].blurb;
+
+  document.getElementById('i-tone').innerHTML = Object.keys(TONES).map(t=>
+    `<button class="chip ${draft.tone===t?'on':''}" onclick="setTone('${t}')">${TONES[t].label}</button>`).join('');
+  document.getElementById('tone-blurb').textContent = TONES[draft.tone].blurb;
+
+  document.getElementById('i-close-box').style.display = rel === 'partner' ? 'block' : 'none';
+  document.getElementById('i-close').innerHTML =
+    `<button class="chip ${draft.close?'on':''}" aria-pressed="${draft.close}" onclick="setClose(${!draft.close})">${draft.close?'Lines about closeness: on':'Include lines about closeness'}</button>`;
 }
 function setRel(r){
-  draft = { ...draft, rel:r, ...presetFor(r) };
-  renderRelChips(); renderPreview();
+  draft = { ...draft, rel:r, ...presetFor(r), close: r === 'partner' ? draft.close : false };
+  renderInviteControls(); renderPreview();
 }
+function setTone(t){ draft.tone = t; renderInviteControls(); renderPreview(); }
+function setClose(v){ draft.close = !!v; renderInviteControls(); renderPreview(); }
 
-let PS = null;   // invite preview state
+/* The preview is built from the same payload a link would carry, through the same
+   reader a guest uses, so "exactly what they'll see" is the same code path. */
+let PS = null;
+function guestFromPayload(p){
+  const tone = canonTone(p.t), rel = canonRel(p.r || 'other');
+  /* Links issued before horizon became its own control carry a 1-3 tier in `d` and no `h`. */
+  const legacy = p.h === undefined;
+  const detail  = legacy ? (p.d >= 3 ? 2 : 1) : (p.d >= 2 ? 2 : 1);
+  const horizon = legacy ? (p.d >= 3 ? -1 : (p.d >= 2 ? 14 : 5)) : (p.h|0);
+  const off = {};
+  (Array.isArray(p.o) ? p.o : []).forEach(id => { off[String(id)] = 1; });
+  const own = {};
+  if(p.w && typeof p.w === 'object'){
+    for(const ph of PHASES){
+      if(Array.isArray(p.w[ph])) own[ph] = { [tone]: p.w[ph].filter(t => typeof t === 'string').slice(0, OWN_MAX).map(t => t.slice(0, OWN_LEN)) };
+    }
+  }
+  /* Lines about closeness need the explicit switch that only current links carry.
+     An older partner link opens without them: a legacy link can only ever become
+     more careful, never less. */
+  const close = p.v >= 3 && !!p.k && rel === 'partner';
+  const cyc = !!p.p;
+  const avg = Math.min(40, Math.max(21, parseInt(p.c, 10) || 28));
+  const last = (cyc && validDate(p.s)) ? d0(p.s) : null;
+  /* A link ends the day before her next period is due, whatever it says. Links
+     from the earlier build carry an end date three cycles out; the card stops at
+     the due date regardless, so the date shown to the guest has to agree. */
+  let x = validDate(p.x) ? p.x : null;
+  if(last){
+    const due = iso(addDays(last, avg - 1));
+    if(!x || d0(due) < d0(x)) x = due;
+  }
+  return { n:String(p.n || 'Someone'), tone, rel, detail, horizon, cyc,
+           note: typeof p.note === 'string' ? p.note : '', nd: validDate(p.nd) ? p.nd : null,
+           c:{ off, own, close }, x, st:{ last, avg } };
+}
 function renderPreview(){
-  PS = {
-    p: { n:S.name, tone:draft.tone, detail:draft.detail, horizon:draft.horizon, rel:draft.rel,
-         predictable:S.predictable, note:S.notes.today },
-    st: cycleStats(S.starts)
-  };
+  PS = guestFromPayload(payloadFor(draft));
   selPrev(0);
 }
 function selPrev(i){
   if(!PS) return;
   const nm = document.getElementById('i-name').value.trim() || 'They';
-  const days = daysAhead(draft.horizon, PS.st.avg);
+  const why = whyNoLink();
+  let foot;
+  if(why) foot = esc(why.replace(/\.$/, '')) + '.';
+  else if(!PS.cyc) foot = `${esc(nm)} sees this note and the day you wrote it, until ${fmt(PS.x)} or until you send a newer one.`;
+  else if(PS.horizon !== 0) foot = `${esc(nm)} sees exactly this, a new line each day, until the link runs out on ${fmt(PS.x)}. They can look ahead, which lets them work out roughly when your period is due.`;
+  else foot = `${esc(nm)} sees one day at a time, never ahead, until the link runs out on ${fmt(PS.x)}. Looking on several days still shows them when things change.`;
   document.getElementById('inv-preview').innerHTML =
-    guestCardHTML(PS.p, PS.st, i, 'selPrev') +
-    `<p class="tiny" style="margin-top:-4px">${esc(nm)} sees exactly this, updating on its own each day. ${
-      days>1 ? `They can scroll ${days} days ahead, which lets them work out roughly when your period is due.`
-             : `They only ever see the day they open it, so nothing about your dates can be worked out.`}</p>`;
+    guestCardHTML(PS, i, 'selPrev') + `<p class="tiny" style="margin-top:-4px">${foot}</p>`;
   revealSelected('inv-preview');
 }
 
 async function createLink(){
   const name = document.getElementById('i-name').value.trim();
   if(!name){ toast('Who is it for?'); return; }
-  const st = cycleStats(S.starts);
-  if(!st.last){ toast('Log a period first'); return; }
-
-  const expires = iso(addDays(new Date(), st.avg*3));
-  const payload = {
-    v:2, n:S.name, s:iso(st.last), c:st.avg,
-    t:draft.tone, d:draft.detail, h:draft.horizon, r:draft.rel, x:expires, p:S.predictable,
-    note: S.predictable ? undefined : (S.notes.today||'')
-  };
-  const frag = await pack(payload);
+  const why = whyNoLink();
+  if(why){ toast(why); return; }
   const inv = { id:'i'+Date.now().toString(36), name, tone:draft.tone, rel:draft.rel,
-                detail:draft.detail, horizon:draft.horizon,
-                created: iso(new Date()), expires, frag };
+                detail:draft.detail, horizon:draft.horizon, close:!!draft.close,
+                created: iso(new Date()) };
+  await buildInvite(inv);
   S.invites.push(inv); save();
   showLink(inv);
   go('s-link');
 }
 
-/* One screen for a link she has just made and a link she made last month, so the
-   address stops being something she sees once and then can only destroy. */
+/* One screen for a link she has just made and a link she made last month. */
 let shownInvite = null;
 function showLink(inv){
   if(!inv) return;
   shownInvite = inv.id;
   const url = linkFor(inv);
-  const dead = expired(inv);
-
-  document.getElementById('link-title').textContent =
-    dead ? inv.name + "'s link has expired" : 'Ready to send to ' + inv.name;
+  document.getElementById('link-title').textContent = 'Ready to send to ' + inv.name;
+  document.getElementById('link-notice').innerHTML =
+    `<strong>Anyone holding this link can open it, and it can't be called back.</strong>
+     Send it straight to ${esc(inv.name)}, in an app only they read, such as WhatsApp, iMessage or Signal.
+     It runs out by itself on ${fmt(inv.expires)}${isCycle() ? ', the day before your next period is due' : ''}.`;
   document.getElementById('link-out').textContent = url;
   document.getElementById('link-out').dataset.url = url;
   /* No share sheet on this device, so don't offer one. */
   document.getElementById('btn-share').textContent =
     navigator.share ? 'Send it to ' + inv.name : 'Copy the link';
-
-  const warn = document.getElementById('base-warn');
-  warn.style.display = baseIsShareable() ? 'none' : 'block';
+  document.getElementById('base-warn').style.display = baseIsShareable() ? 'none' : 'block';
   document.getElementById('f-base').value = (S.base || '');
 }
-function openLink(id){
+/* Opening a link always shows the link she would send today: if anything changed
+   since it was built, it is rebuilt first. */
+async function openLink(id){
   const inv = S.invites.find(i => i.id === id);
   if(!inv) return;
+  const why = whyNoLink();
+  if(why){ toast(why); return; }
+  if(inv.sig !== currentSig(inv) || !inv.frag) await buildInvite(inv);
   showLink(inv);
   go('s-link');
 }
 /* The share sheet is the actual moment of this product: she picks one person in
    WhatsApp and it is gone. Copy is the fallback, not the main road. */
 async function shareLink(){
-  const box = document.getElementById('link-out');
-  const url = box.dataset.url;
-  if(navigator.share){
-    try{
-      await navigator.share({ title:'Hermometer', text:`${S.name} opened a window for you.`, url });
-      return;
-    }catch(e){
-      if(e && e.name === 'AbortError') return;   // she backed out of the sheet
-    }
-  }
-  copyLink();
+  const inv = S.invites.find(i => i.id === shownInvite);
+  if(!inv) return;
+  if(await deliver(inv)) markSent(inv);
 }
 /* The async clipboard needs a permission an embedded frame is usually not granted,
    and it fails by rejecting a promise rather than by being absent, so feature
    detection alone never catches it. Fall through to the old synchronous copy,
    which is allowed in far more places, and only then ask her to copy by hand. */
-async function copyLink(){
-  const url = document.getElementById('link-out').dataset.url;
+async function copyText(text){
   if(navigator.clipboard && window.isSecureContext){
-    try{ await navigator.clipboard.writeText(url); toast('Copied'); return; }
+    try{ await navigator.clipboard.writeText(text); return true; }
     catch(e){ /* permissions policy said no; try the fallback below */ }
   }
-  if(legacyCopy(url)){ toast('Copied'); return; }
+  return legacyCopy(text);
+}
+async function copyLink(){
+  const inv = S.invites.find(i => i.id === shownInvite);
+  const url = document.getElementById('link-out').dataset.url;
+  if(await copyText(url)){ toast('Copied'); if(inv) markSent(inv); return; }
   selectLink();
   toast('Select it and copy');
 }
@@ -1216,8 +1639,7 @@ function selectLink(){
    address she is sending out, so it still works before a real one is configured. */
 function openAsGuest(){
   const inv = S.invites.find(i => i.id === shownInvite);
-  const frag = inv ? (inv.frag || (inv.url||'').split('#i=')[1]) : '';
-  location.href = autoBase() + '#i=' + frag;
+  location.href = autoBase() + '#i=' + (inv ? inv.frag : '');
   location.reload();
 }
 
@@ -1241,24 +1663,26 @@ function hormoneSVG(day, avg){
     return `<path d="${p}" stroke="${col}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
   };
   const f = (day-1)/Math.max(1,avg-1);
-  const ticks = [1,7,14,21,28].map(d=>`<text x="${X((d-1)/27)}" y="${H-P.b+13}" text-anchor="middle" font-size="8" fill="#9A938E">${Math.round(d/28*avg)}</text>`).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="120">
-    <line x1="${P.l}" y1="${H-P.b}" x2="${W-P.r}" y2="${H-P.b}" stroke="#E7E0D8"/>
+  const ticks = [1,7,14,21,28].map(d=>`<text x="${X((d-1)/27)}" y="${H-P.b+13}" text-anchor="middle" font-size="9">${Math.round(d/28*avg)}</text>`).join('');
+  /* Axis, marker and ticks take theme colours from CSS. They were fixed light
+     values, and the "today" marker vanished on the dark card. */
+  return `<svg class="hchart" viewBox="0 0 ${W} ${H}" width="100%" height="120" role="img" aria-label="Typical hormone levels across a cycle, with today marked">
+    <line class="ax" x1="${P.l}" y1="${H-P.b}" x2="${W-P.r}" y2="${H-P.b}"/>
     ${path(oest,'#B47EA0')}${path(prog,'#7FA5B5')}${path(test,'#A8968C')}
-    <line x1="${X(f)}" y1="${P.t}" x2="${X(f)}" y2="${H-P.b}" stroke="#363434" stroke-width="1.4" stroke-dasharray="2,2"/>
+    <line class="now" x1="${X(f)}" y1="${P.t}" x2="${X(f)}" y2="${H-P.b}" stroke-width="1.6" stroke-dasharray="2,2"/>
     ${ticks}</svg>`;
 }
 
-/* Horizon is its own control, not a function of detail. A forward view of any length
-   lets someone back-compute her period date, so she decides it per person and can switch it off. */
+/* A forward view of any length lets someone back-compute her period date, so she
+   decides it per person and can switch it off. */
 function daysAhead(horizon, avg){ return horizon === -1 ? avg : Math.max(0, horizon|0); }
 
-function timelineHTML(n, st, sel, fn){
+function timelineHTML(n, G, sel, fn){
   let chips = '';
   for(let i=0;i<n;i++){
     const when = addDays(new Date(), i);
-    const r = reading(st.last, st.avg, when);
-    if(!r) continue;
+    const r = reading(G.st.last, G.st.avg, when);
+    if(!r || r.due) break;
     const m = PHASE_META[r.phase];
     const lab = i===0 ? 'Today' : (i===1 ? 'Tmrw' : when.toLocaleDateString('en-GB',{weekday:'short'}));
     chips += `<button class="tl ${i===sel?'on':''}" onclick="${fn}(${i})"
@@ -1275,37 +1699,47 @@ function revealSelected(containerId){
   if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest', inline:'center'});
 }
 
-/* Accepts either an owner-side draft {tone,detail,horizon} or a decoded payload {t,d,h}.
-   sel is a day offset from today; fn is the name of the select handler to wire the strip to. */
-function guestCardHTML(p, st, sel, fn){
-  const detail  = p.detail !== undefined ? p.detail  : (p.d !== undefined ? p.d : 1);
-  const horizon = p.horizon!== undefined ? p.horizon : (p.h !== undefined ? p.h : 5);
-  const tone = p.tone || p.t || 'plain';
-  const rel  = p.rel  || p.r || 'other';
-  const n = daysAhead(horizon, st.avg);
-  sel = n > 0 ? Math.min(sel||0, n-1) : 0;
-  const when = addDays(new Date(), sel);
-  const rNow = reading(st.last, st.avg, new Date());   // staleness is judged on today
-  const r = reading(st.last, st.avg, when);
+function closedCardHTML(name){
+  return `<div class="card">
+    <h3>This link has run out</h3>
+    <p class="quote">${esc(name)} will send a new one if she wants to.</p>
+    <p class="tiny" style="margin-top:12px">Nothing is wrong. A link lasts one cycle, so sharing is a choice she makes again each time, and the estimate never runs past what she has logged.</p>
+  </div>`;
+}
 
-  if(!p.predictable){
-    const note = (p.note||'').trim();
+/* G is what guestFromPayload returns, for a real guest and for her preview alike.
+   sel is a day offset from today; fn is the name of the handler the strip calls. */
+function guestCardHTML(G, sel, fn){
+  const today = new Date();
+  if(G.x && d0(today) > d0(G.x)) return closedCardHTML(G.n);
+
+  if(!G.cyc){
+    const note = (G.note || '').trim();
     return `<div class="card">
-      <h3>${esc(p.n)} says</h3>
-      <p class="quote">${note ? esc(note) : `${esc(p.n)} hasn't written anything for today.`}</p>
-      <p class="tiny" style="margin-top:12px">${esc(p.n)}'s cycle isn't predictable, so Hermometer doesn't estimate. You only see what she writes.</p>
+      <h3>${esc(G.n)} wrote</h3>
+      <p class="quote">${note ? esc(note) : `${esc(G.n)} hasn't written anything yet.`}</p>
+      <p class="tiny" style="margin-top:12px">${G.nd ? 'Written on ' + fmt(G.nd) + '.' : 'Written when this link was made.'}
+        These are her own words. Nothing here is estimated, and it changes only when she sends a new link.</p>
     </div>`;
   }
-  if(!rNow || rNow.stale || !r){
-    return `<div class="card">
-      <h3>No read this week</h3>
-      <p class="quote">${esc(p.n)} hasn't updated in a while, so I don't have a read on this week.</p>
-      <p class="tiny" style="margin-top:12px">Nothing is wrong. The estimate just goes quiet rather than guessing.</p>
-    </div>`;
-  }
+
+  const rNow = reading(G.st.last, G.st.avg, today);
+  if(!rNow || rNow.due) return closedCardHTML(G.n);
+
+  /* Never further ahead than the day before her next period is due. */
+  const n = Math.min(daysAhead(G.horizon, G.st.avg), G.st.avg - rNow.since);
+  sel = n > 0 ? Math.min(Math.max(sel|0, 0), n-1) : 0;
+  const when = addDays(today, sel);
+  const r = sel === 0 ? rNow : reading(G.st.last, G.st.avg, when);
+  if(!r || r.due) return closedCardHTML(G.n);
 
   const m = PHASE_META[r.phase];
-  let html = n > 1 ? timelineHTML(n, st, sel, fn) : '';
+  const seed = iso(G.st.last);
+  /* Lines about closeness are for the day itself. A forecast of them is a
+     schedule she would then have to refuse in person. */
+  const c = { off:G.c.off, own:G.c.own, close: G.c.close && sel === 0 };
+  const ask = askFor(r, G.rel, c, seed);
+  let html = n > 1 ? timelineHTML(n, G, sel, fn) : '';
 
   if(sel > 0){
     html += `<div class="dayhead">${sel===1?'Tomorrow':'In '+sel+' days'} &middot; ${
@@ -1313,96 +1747,87 @@ function guestCardHTML(p, st, sel, fn){
   }
 
   html += `
-    <div class="phasecard" style="color:${accent(r.phase)}">
+    <div class="phasecard">
       ${phaseBadge(r.phase, 64)}
       <div>
-        <div class="phaselabel" style="color:${accent(r.phase)}">${m.soft}</div>
-        ${detail>=2?`<div class="phasesub">${m.clinical} &middot; day ${r.day} of ~${st.avg}</div>`:''}
+        <div class="phaselabel">${m.soft}</div>
+        ${G.detail>=2?`<div class="phasesub">day ${r.day} of about ${G.st.avg}</div>`:''}
       </div>
     </div>
     <div class="card">
-      <p class="quote">${esc(lineFor(r.phase, tone, when, rel))}</p>
-      <div class="sugg">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
-        <span>${esc(suggFor(r.phase, when, rel))}</span>
-      </div>
+      <p class="quote">${esc(lineFor(r, G.tone, c, seed))}</p>
+      ${ask ? `<div class="ask"><span class="askl">What would help</span><span class="askt">${esc(ask)}</span></div>` : ''}
     </div>`;
 
-  if(detail>=2){
+  if(G.detail>=2){
     html += `<div class="card"><h3>Where that comes from</h3>
-      ${hormoneSVG(r.day, st.avg)}
+      ${hormoneSVG(r.day, G.st.avg)}
       <p class="tiny" style="margin-top:6px">
         <span class="dot" style="background:#B47EA0"></span>Oestrogen
         <span class="dot" style="background:#7FA5B5; margin-left:10px"></span>Progesterone
         <span class="dot" style="background:#A8968C; margin-left:10px"></span>Testosterone
-      </p></div>`;
+      </p>
+      <p class="tiny" style="margin-top:6px">A typical curve, not a measurement of her.</p></div>`;
   }
   return html;
 }
 
 /* ==================== guest boot ==================== */
+let GS = null;   // guest view state
 async function bootGuest(frag){
+  document.body.classList.add('guest');
   const p = await unpack(frag);
-  if(!p || p.v!==2){
+  /* v2 links come from the build before this one and still open. */
+  const ok = p && (p.v === 2 || p.v === 3) && (!p.p || validDate(p.s));
+  if(!ok){
     document.getElementById('guest-body').innerHTML =
       `<div class="card"><h3>This link doesn't work</h3><p style="margin:0">It may have been cut short in a message. Ask for a fresh one.</p></div>`;
     document.getElementById('g-title').textContent = 'Hermometer';
+    document.getElementById('guest-foot').innerHTML = '';
     go('s-guest', true); return;
   }
 
-  document.getElementById('g-hello').textContent = p.n + ' let you in.';
-  document.querySelectorAll('.g-name').forEach(e=>e.textContent = p.n);
-  document.getElementById('g-title').textContent = p.n;
-
-  const body = document.getElementById('guest-body');
-  const foot = document.getElementById('guest-foot');
-
-  if(d0(new Date()) > d0(p.x)){
-    body.innerHTML = `<div class="card"><h3>This window has closed</h3>
-      <p class="quote">${esc(p.n)} will send a new link if she wants to.</p>
-      <p class="tiny" style="margin-top:12px">Links stop after three cycles so the choice gets made again rather than assumed.</p></div>`;
-    foot.innerHTML = '';
-    go('s-gintro', true); return;
+  GS = guestFromPayload(p);
+  const n = GS.n;
+  document.getElementById('g-hello').textContent = n + ' let you in.';
+  document.querySelectorAll('.g-name').forEach(e=>e.textContent = n);
+  document.getElementById('g-title').textContent = n;
+  if(!GS.cyc){
+    document.getElementById('g-what').textContent =
+      `This shows you what ${n} wants you to know right now, in her own words. The link runs out by itself unless she sends a new one.`;
+    document.getElementById('g-est').textContent = `It is a note, and it isn't the whole of her.`;
   }
 
-  /* Links issued before horizon became its own control carry a 1-3 tier in `d` and no `h`. */
-  const legacy = p.h === undefined;
-  const detail  = legacy ? (p.d >= 3 ? 2 : 1) : p.d;
-  const horizon = legacy ? (p.d >= 3 ? -1 : (p.d >= 2 ? 14 : 5)) : p.h;
-
-  GS = { p: { n:p.n, tone:p.t, detail, horizon, rel: p.r || 'other',
-              predictable:p.p, note:p.note },
-         st: { last: d0(p.s), avg: p.c, samples: 3 } };
   selGuest(0);
-  /* The two-way loop, resolved outward rather than inward. Anything that sent a
-     reply back through Hermometer would need a server to hold it, and the absence
-     of that server is the entire privacy claim. This opens the guest's own
-     messenger with a line they can edit or delete, so the warmth lands in the
-     channel they already use with her and nothing touches this app. She is never
-     told they looked, which stays true. */
-  foot.innerHTML = `
+  const closed = (GS.x && d0(new Date()) > d0(GS.x)) ||
+                 (GS.cyc && (() => { const r = reading(GS.st.last, GS.st.avg, new Date()); return !r || r.due; })());
+  const foot = document.getElementById('guest-foot');
+  /* The reply goes outward, not inward. Anything sent back through Hermometer
+     would need a server to hold it. This opens the guest's own messenger with her
+     name and nothing else, so whatever they say is theirs, and she is never told
+     they looked. */
+  foot.innerHTML = closed ? '' : `
     ${navigator.share ? `<button class="btn ghost sm" style="margin-bottom:14px"
-        onclick="nudge('${esc(p.n)}')">Say something to ${esc(p.n)}</button>` : ''}
+        onclick="nudge()">Say something to ${esc(n)}</button>` : ''}
     <p class="tiny" style="text-align:center">
-      Written by Hermometer in the tone ${esc(p.n)} chose.<br>
-      This window stays open until ${fmt(p.x)}.</p>`;
+      ${GS.cyc ? `Written with Hermometer, in the voice ${esc(n)} chose and the lines she kept.` : `${esc(n)} wrote this herself.`}<br>
+      ${GS.x ? `This link runs until ${fmt(GS.x)}.` : ''}</p>`;
   go('s-gintro', true);
 }
 
-/* Deliberately no template about her cycle, her phase or what she "needs". A guest
-   repeating the app's read back at her is the thing the intro screen warns against,
-   and pre-writing it would be the app doing exactly that in their name. It opens
-   empty apart from her name, and whatever they say is theirs. */
-async function nudge(name){
+/* Deliberately no template about her cycle, her phase or what she "needs". It
+   opens empty apart from her name. The name is read from state, never written
+   into the markup as code: it arrives in a link anyone could have made. */
+async function nudge(){
+  if(!GS) return;
   try{
-    await navigator.share({ text: `${name} — ` });
+    await navigator.share({ text: `${GS.n} — ` });
   }catch(e){ /* they backed out, or the sheet is unavailable; nothing to recover */ }
 }
 
-let GS = null;   // guest view state
 function selGuest(i){
   if(!GS) return;
-  document.getElementById('guest-body').innerHTML = guestCardHTML(GS.p, GS.st, i, 'selGuest');
+  document.getElementById('guest-body').innerHTML = guestCardHTML(GS, i, 'selGuest');
   revealSelected('guest-body');
 }
 
@@ -1412,13 +1837,11 @@ function selGuest(i){
   if(h.startsWith('#i=')){ bootGuest(h.slice(3)); return; }
   load();
   if(S && S.name){ tab('today'); go('s-home', true); }
-  else { go('s-welcome', true); }
+  else { S = null; go('s-welcome', true); }
 })();
 
 /* A new link arriving in a tab that is already open changes only the fragment, so
-   the document never reloads and the boot below never runs again. Without this, a
-   guest who kept the page open sees the old card, or nothing, and has no way to
-   tell that the link she just sent did anything at all. */
+   the document never reloads and the boot above never runs again. */
 window.addEventListener('hashchange', () => {
   if((location.hash || '').startsWith('#i=')) location.reload();
 });
